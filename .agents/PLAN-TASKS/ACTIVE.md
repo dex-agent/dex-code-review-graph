@@ -1,5 +1,6 @@
 # Trilho ativo
 
+- [Identidade JS/TS/TSX: update reparseia grafo antigo (ISSUE-LOCAL-0011)](2026-12-08-identity-js-update-0011.md) | `identity-js-update-0011-20261208` | PRONTO 2026-12-08: desenho da cura na causa (versao de identidade JS no padrao csharp/nested_scope), teste de integracao RED->GREEN e aviso no doctor; a sessao executa A-01 a A-06.
 - [Garimpo vivo, plaquinhas e fechamento](2026-11-24-garimpo-vivo-plaquinhas.md) | `garimpo-vivo-plaquinhas-20261124` | **concluído 2026-11-24**: duas regras do dono no GATILHOS-VIVOS do projeto; ouro novo em memória global + nota citável + napkin; dívida antiga do acervo estacionada com `quando`.
 - [Sincronizar o PATH com a main: 2.4.0+dex.4](2026-11-23-sync-path-dex4.md) | `sync-path-dex4-20261123` | **concluída com ressalvas 2026-11-24**: PATH em 2.4.0+dex.4; CI success e fiscal vermelho 0 no HEAD `83d51548`; ressalvas no Trilho.
 - [Higiene, staging e livro](2026-11-23-higiene-staging-toolsbook.md) | `higiene-staging-toolsbook-20261123` | **concluída com ressalvas 2026-11-23**: higiene medida, Temp da máquina inventariada e triada, 15 arquivos do merge recolhidos, livro do CRG atualizado, ISSUE-LOCAL-0062 no registry; ressalvas no Trilho e em PENDENTES (`CRG-RESIDUO-FORA-DO-REPO-20261123`).
