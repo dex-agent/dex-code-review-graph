@@ -592,6 +592,24 @@ def check_graph(root: Path) -> tuple[dict[str, Any], list[Finding]]:
             "Run: code-review-graph build",
         ))
 
+    # A graph that predates the JS/TS parser identity gains parser novelties
+    # (Effect.fn indexing, issue-local 0011) only through the next update,
+    # which re-parses JS/TS/TSX files once. Warn, do not fail: the update is
+    # automatic and needs no decision.
+    from code_review_graph.incremental import (
+        JS_IDENTITY_VERSION,
+        _JS_IDENTITY_METADATA_KEY,
+    )
+
+    js_identity = metadata.get(_JS_IDENTITY_METADATA_KEY)
+    if js_identity != JS_IDENTITY_VERSION:
+        info["js_identity"] = js_identity
+        findings.append(Finding(
+            WARN,
+            "The graph predates the current JS/TS parser identity: the next "
+            "update re-parses JavaScript/TypeScript files once.",
+        ))
+
     # Read here rather than through ``graph_provenance``: its read-only open
     # still leaves -wal and -shm files beside a checkpointed graph.
     built = metadata.get("git_head_sha") or None

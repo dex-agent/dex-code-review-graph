@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- JS/TS parser identity: a graph built by an older copy gains parser novelties
+  (Effect.fn indexing) through `update` — JS/TS/TSX files re-parse once when
+  the stored `js_identity_version` predates the current one, the result carries
+  `identity_rebuild`, failed files stay pending for retry, and `doctor` warns
+  when the graph predates the identity. A graph built before this still needs
+  one `code-review-graph build`; `update` covers it from now on
+  (issue-local 0011).
+
 ### Added
 
 - Dex local edition: `detect-changes --files PATH ...` scopes change analysis

@@ -171,6 +171,14 @@ _NESTED_SCOPE_PENDING_KEY = "nested_scope_identity_pending_files"
 # Python, C++ and Julia keep their own nested spellings; Ruby already took the
 # chain (#1087) and C# has its own gate above.
 _NESTED_SCOPE_UNCHANGED_LANGUAGES = ("python", "cpp", "julia", "ruby", "csharp")
+# The JS/TS parser gains whole-file features that a byte-identical file already
+# in the graph never learns through update (Effect.fn indexing, #0011): the
+# file hash is unchanged, so the hash gate skips it. A graph built before the
+# feature holds the old spelling; JS/TS/TSX files reparse once instead.
+JS_IDENTITY_VERSION = "1"
+_JS_IDENTITY_METADATA_KEY = "js_identity_version"
+_JS_IDENTITY_PENDING_KEY = "js_identity_pending_files"
+_JS_IDENTITY_LANGUAGES = ("javascript", "typescript", "tsx")
 _CPP_IDENTITY_PENDING_KEY = "cpp_identity_pending"
 _DEPENDENTS_PENDING_KEY = "dependents_reparse_pending"
 
@@ -199,6 +207,25 @@ def _nested_scope_files(store: GraphStore, repo_root: Path) -> set[str]:
         "SELECT DISTINCT file_path FROM nodes WHERE kind = 'Class' "  # nosec B608
         f"AND parent_name IS NOT NULL AND language NOT IN ({placeholders})",
         _NESTED_SCOPE_UNCHANGED_LANGUAGES,
+    )
+    return {
+        Path(row[0]).relative_to(repo_root).as_posix()
+        for row in rows
+        if Path(row[0]).is_relative_to(repo_root)
+    }
+
+
+def _js_identity_files(store: GraphStore, repo_root: Path) -> set[str]:
+    """Files whose JS/TS parsing predates the current parser identity (#0011).
+
+    Unlike the nested-scope upgrade, node rows cannot tell whether a file was
+    read by the old parser: the whole file reparse is the feature. Every
+    indexed JS/TS/TSX file therefore goes back through the queue once.
+    """
+    placeholders = ",".join("?" for _ in _JS_IDENTITY_LANGUAGES)
+    rows = store._conn.execute(
+        f"SELECT DISTINCT file_path FROM nodes WHERE language IN ({placeholders})",  # nosec B608
+        _JS_IDENTITY_LANGUAGES,
     )
     return {
         Path(row[0]).relative_to(repo_root).as_posix()
@@ -3104,6 +3131,8 @@ def full_build(
     # A failed file holds no rows, so nothing of the old nested scope remains.
     store.set_metadata(_NESTED_SCOPE_METADATA_KEY, NESTED_SCOPE_IDENTITY_VERSION)
     store.set_metadata(_NESTED_SCOPE_PENDING_KEY, "[]")
+    store.set_metadata(_JS_IDENTITY_METADATA_KEY, JS_IDENTITY_VERSION)
+    store.set_metadata(_JS_IDENTITY_PENDING_KEY, "[]")
     # Record the attempted C# format and retry only failed files. Holding the
     # entire version gate open for one bad file repeats a full build (#944).
     store.set_metadata(_CSHARP_IDENTITY_METADATA_KEY, CSHARP_IDENTITY_VERSION)
@@ -3268,6 +3297,21 @@ def incremental_update(
             # Nothing holds the old spelling, so there is nothing to migrate.
             store.set_metadata(_NESTED_SCOPE_METADATA_KEY, NESTED_SCOPE_IDENTITY_VERSION)
             nested_upgrade = False
+    js_upgrade = (
+        store.get_metadata(_JS_IDENTITY_METADATA_KEY) != JS_IDENTITY_VERSION
+        and store._conn.execute(
+            "SELECT 1 FROM nodes WHERE language IN (?, ?, ?) LIMIT 1",
+            _JS_IDENTITY_LANGUAGES,
+        ).fetchone()
+        is not None
+    )
+    pending_js = _load_pending_paths(store, _JS_IDENTITY_PENDING_KEY)
+    if js_upgrade:
+        pending_js |= _js_identity_files(store, repo_root)
+        if not pending_js:
+            # No JS/TS file was ever indexed, so there is nothing to upgrade.
+            store.set_metadata(_JS_IDENTITY_METADATA_KEY, JS_IDENTITY_VERSION)
+            js_upgrade = False
     content_mismatches: list[str] = []
     current_hashes: dict[str, str] = {}
     known_text: set[str] | None = None
@@ -3313,7 +3357,8 @@ def incremental_update(
                 _relative_update_input(repo_root, p)
                 for p in [
                     *changed_files, *content_mismatches,
-                    *sorted(pending_csharp), *sorted(pending_nested), *followed_new,
+                    *sorted(pending_csharp), *sorted(pending_nested),
+                    *sorted(pending_js), *followed_new,
                 ]
             ]
         )
@@ -3446,6 +3491,7 @@ def incremental_update(
             if (
                 rel_path not in pending_csharp
                 and rel_path not in pending_nested
+                and rel_path not in pending_js
                 and rel_path not in remaining_identity
                 and fhash is not None
                 and existing_nodes
@@ -3590,11 +3636,18 @@ def incremental_update(
     )
 
     files_updated = parsed_files + removed_files
+    failed = {error["file"] for error in errors}
     if nested_upgrade or pending_nested:
-        failed = {error["file"] for error in errors}
         store.set_metadata(_NESTED_SCOPE_METADATA_KEY, NESTED_SCOPE_IDENTITY_VERSION)
         store.set_metadata(
             _NESTED_SCOPE_PENDING_KEY, json.dumps(sorted(pending_nested & failed)),
+        )
+    if js_upgrade or pending_js or any(
+        p.endswith((".js", ".ts", ".tsx")) for p in all_files
+    ):
+        store.set_metadata(_JS_IDENTITY_METADATA_KEY, JS_IDENTITY_VERSION)
+        store.set_metadata(
+            _JS_IDENTITY_PENDING_KEY, json.dumps(sorted(pending_js & failed)),
         )
     if csharp_upgrade or pending_csharp or any(p.endswith(".cs") for p in all_files):
         store.set_metadata(_CSHARP_IDENTITY_METADATA_KEY, CSHARP_IDENTITY_VERSION)
@@ -3702,7 +3755,7 @@ def incremental_update(
         "hcl_resolution": hcl_stats,
         "scoped_resolution": scoped_stats,
         "jedi_enrichment": jedi_stats,
-        **({"identity_rebuild": True} if csharp_upgrade else {}),
+        **({"identity_rebuild": True} if (csharp_upgrade or js_upgrade) else {}),
     }
 
 
