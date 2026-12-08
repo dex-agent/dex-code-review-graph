@@ -597,8 +597,8 @@ def check_graph(root: Path) -> tuple[dict[str, Any], list[Finding]]:
     # which re-parses JS/TS/TSX files once. Warn, do not fail: the update is
     # automatic and needs no decision.
     from code_review_graph.incremental import (
-        JS_IDENTITY_VERSION,
         _JS_IDENTITY_METADATA_KEY,
+        JS_IDENTITY_VERSION,
     )
 
     js_identity = metadata.get(_JS_IDENTITY_METADATA_KEY)
