@@ -3,20 +3,20 @@
   "generated_by": "tools/playbook/generate-playbook.py",
   "authority": "derived_projection",
   "repo_name": "code-review-graph",
-  "sources_revision": "sha256:31ab63fc831c2de1a51c4828979284ba00cfa98cdf05db42333a39e38be828a6",
-  "sent_revision": "sha256:31ab63fc831c2de1a51c4828979284ba00cfa98cdf05db42333a39e38be828a6",
+  "sources_revision": "sha256:09f6fb7c428b91f6604df5eb24b703c69c0c25b996b2a4dad15810dbf174cf4b",
+  "sent_revision": "sha256:09f6fb7c428b91f6604df5eb24b703c69c0c25b996b2a4dad15810dbf174cf4b",
   "rules": [
     {
-      "seal": "pb-0f77b1c2",
+      "seal": "pb-cea2d42b",
       "locator": "CRG-BUMP-CONSUMIDORES",
       "title": "CLI: code-review-graph",
       "gatilho": "o [check de frescor](.agents/GATILHOS-VIVOS.md#staleness-artefatos-derivados).",
       "extrato": "**GATE DE CONSUMIDORES NO BUMP** (localizador `CRG-BUMP-CONSUMIDORES`): toda",
       "rotas": [],
-      "fonte": "AGENTS.md#L86-L118"
+      "fonte": "AGENTS.md#L142-L174"
     },
     {
-      "seal": "pb-fadeaf9c",
+      "seal": "pb-f28bbef6",
       "locator": "PENDENTES-LEDGER",
       "title": "Leitura obrigatoria (bootstrap)",
       "gatilho": "5. `.agents/PENDENTES.md` — ledger de pendências append-only (schema `dex.pendencias.v2`; gatilho `PENDENTES-LEDGER`)",
@@ -27,7 +27,7 @@
         "`.agents/HANDOFF.md`",
         "`.agents/PLAN-TASKS/ACTIVE.md`"
       ],
-      "fonte": "AGENTS.md#L141-L149"
+      "fonte": "AGENTS.md#L197-L205"
     }
   ],
   "mesa": {
@@ -40,56 +40,56 @@
   "runbook": [],
   "nao_decodificadas": [
     {
+      "titulo": "DEMANDAS — a palavra do dono não se perde (ponteiro da skill `dex-demandas`)",
+      "ancora": "AGENTS.md#L4"
+    },
+    {
+      "titulo": "COMBINADOS — a palavra do dono não se perde (ponteiro da skill `dex-combinados`)",
+      "ancora": "AGENTS.md#L33"
+    },
+    {
       "titulo": "Quick Reference",
-      "ancora": "AGENTS.md#L5"
+      "ancora": "AGENTS.md#L61"
     },
     {
       "titulo": "Non-Interactive Shell Commands",
-      "ancora": "AGENTS.md#L15"
+      "ancora": "AGENTS.md#L71"
     },
     {
       "titulo": "Beads Issue Tracker",
-      "ancora": "AGENTS.md#L40"
+      "ancora": "AGENTS.md#L96"
     },
     {
       "titulo": "Session Completion",
-      "ancora": "AGENTS.md#L59"
+      "ancora": "AGENTS.md#L115"
     },
     {
       "titulo": "Graphify local",
-      "ancora": "AGENTS.md#L119"
+      "ancora": "AGENTS.md#L175"
     },
     {
       "titulo": "Continuidade local (leitura obrigatória antes de trabalho não trivial)",
-      "ancora": "AGENTS.md#L134"
+      "ancora": "AGENTS.md#L190"
     },
     {
       "titulo": "Toolsbook — consulta e registro de ferramentas",
-      "ancora": "AGENTS.md#L150"
-    },
-    {
-      "titulo": "Regras",
-      "ancora": "workflow/code-review-graph-manutencao-iterativa-com-evidencia/RULES.md#L3"
-    },
-    {
-      "titulo": "Limites",
-      "ancora": "workflow/code-review-graph-manutencao-iterativa-com-evidencia/RULES.md#L27"
+      "ancora": "AGENTS.md#L206"
     }
   ],
   "fontes": [
     {
       "caminho": "AGENTS.md",
-      "sha256": "1c45f94d4e2652a240d757d848b99d9d682452f2b7a19aee61a3e31b9a23c99f",
+      "sha256": "65fdf52efc47a893a022c2c794a3115a5aa618575a073a195e5a91cfbe089196",
       "enviado": true
     },
     {
       "caminho": ".agents/napkin.md",
-      "sha256": "f65050f1c6b1b4d243e7bd603af6b6df63917709f6bf27623d4d8c99b59ba336",
+      "sha256": "ae6fb07ce5c6a1910078deeac56ac749157c4803c7eb1e545a8389d628102ae3",
       "enviado": true
     },
     {
-      "caminho": "workflow/code-review-graph-manutencao-iterativa-com-evidencia/RULES.md",
-      "sha256": "c17e9297ebcb43f01558f95fc11c84eb2fc8f33171dbe4d0cd2df16ab12a7e05",
+      "caminho": ".agents/PLAN-TASKS/ACTIVE.md",
+      "sha256": "0aff929ba052bee8e4524870b3ac8b67568bfaddff37688faf81faea82478b67",
       "enviado": true
     }
   ]

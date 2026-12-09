@@ -12,3 +12,4 @@ python -B tools/playbook/generate-playbook.py --repo . --check || status=$?
 # hide the other, and any failure refuses the commit.
 python -B tools/release_version.py --check --from-index || status=$?
 exit $status
+python -B tools/playbook/generate-playbook.py --repo . --check

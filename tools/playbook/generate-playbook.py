@@ -5,7 +5,13 @@ Projecao PLAYBOOK.md + PLAYBOOK.index.json (schema project.playbook.index.v1)
 de AGENTS.md e/ou outros markdowns de regras + napkin + trilho do repo.
 
 - Deterministico: sem timestamps; --write idempotente; --check diff byte-a-byte.
+- O sha256 de cada fonte e do CONTEUDO com fim de linha normalizado (CRLF -> LF):
+  nao depende de core.autocrlf nem de .gitattributes, entao a projecao commitada
+  continua fresca em clone novo (ISSUE-LOCAL-0051).
 - So ponteiros e extratos verbatim curtos; a decisao completa mora na fonte.
+- Links markdown relativos de fonte em subpasta sao rebasados para a raiz da
+  projecao (ISSUE-LOCAL-0061): extrato de docs/X.md com (INDEX.md) sai como
+  (docs/INDEX.md), senao o clone apontaria para o arquivo errado.
 - Nenhum artefato do playbook mora em .agents/ (nao viaja no clone).
 - Selo pb-<8hex> = sha256(localizador#ancora)[:8]; so existe na projecao.
 
@@ -25,6 +31,7 @@ playbook-pointer) sao excluidas.
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import subprocess
@@ -62,8 +69,44 @@ def clip(text, limit):
     return flat[: limit - 1].rstrip() + "..."
 
 
+MD_LINK_RE = re.compile(r"(\]\()([^()\s]+)(\))")
+LINK_SKIP_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|[/#])")
+
+
+def rebase_links(text, rel):
+    """Rebasa links markdown relativos da pasta da fonte para a raiz do repo.
+
+    A projecao mora na raiz; extrato verbatim de fonte em subpasta apontaria
+    para outro arquivo (ISSUE-LOCAL-0061). Url com esquema (http:), ancora
+    (#) e caminho absoluto (/) ficam como estao; fonte na raiz devolve o
+    texto intacto. Aplicado DEPOIS do clip: o prefixo da subpasta nunca
+    corta um link no meio (o extrato rebasado pode passar do limite pelo
+    prefixo, e o clip nao reformata o que ja foi rebasado).
+    """
+    base = rel.rsplit("/", 1)[0] if "/" in rel else ""
+    if not base:
+        return text
+
+    def fix(match):
+        url = match.group(2)
+        if LINK_SKIP_RE.match(url):
+            return match.group(0)
+        return match.group(1) + base + "/" + url + match.group(3)
+
+    return MD_LINK_RE.sub(fix, text)
+
+
 def seal_of(locator, anchor):
     return "pb-" + hashlib.sha256((locator + "#" + anchor).encode("utf-8")).hexdigest()[:8]
+
+
+def digest_of(path):
+    """sha256 do conteudo logico: fim de linha normalizado (CRLF -> LF).
+
+    Unico ponto que le bytes de fonte para hash: a tabela de fontes da
+    projecao e o --check-sent passam por aqui, nunca por leitura crua direta.
+    """
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def read_lines(path):
@@ -117,18 +160,18 @@ def parse_rules_file(repo, rel):
         gatilho = "ndeclarado"
         for ln in body:
             if "gatilho" in ln.lower():
-                gatilho = clip(ln, 140)
+                gatilho = rebase_links(clip(ln, 140), rel)
                 break
         extrato = ""
         for ln in body[1:]:
             if ln.strip():
-                extrato = clip(ln, 140)
+                extrato = rebase_links(clip(ln, 140), rel)
                 break
         rotas = []
         for ln in body[1:]:
             r = ROUTE_RE.match(ln)
             if r and r.group(1).strip():
-                rotas.append(clip(r.group(1), 60))
+                rotas.append(rebase_links(clip(r.group(1), 60), rel))
             if len(rotas) == 4:
                 break
         rules.append({
@@ -193,7 +236,96 @@ def parse_napkin(repo, rel):
             "ancora": "%s#L%d" % (rel, i + 1),
             "local": True,
         })
+    return items + promoted_tactics(lines, rel)
+
+
+HUB_HEADER = "| Gatilho | Quem | Quando lembrar | Fonte viva / ação |"
+HUB_RULE = "| --- | --- | --- | --- |"
+
+
+def promoted_tactics(lines, rel):
+    items = []
+    seen = set()
+    visible = []
+    fence = ""
+    for n, line in enumerate(lines):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker and not fence:
+            fence = marker[1]
+        elif marker and marker[1].startswith(fence) and not marker[2].strip():
+            fence = ""
+        elif not fence:
+            visible.append(n)
+    pos = 0
+    while pos < len(visible):
+        i = visible[pos]
+        anchor = re.fullmatch(r'<a id="([a-z0-9-]+)"></a>', lines[i])
+        heading_i = i + 1 if anchor else i
+        match = re.fullmatch(r"### `([A-Z0-9]+(?:-[A-Z0-9]+)+)`(?:\s+—\s+(.+))?", lines[heading_i] if heading_i < len(lines) else "")
+        if not match:
+            pos += 1
+            continue
+        key, title = match.groups()
+        if anchor and anchor[1] != key.lower():
+            raise ValueError(f"{rel}:{i+1}: âncora divergente para {key}")
+        if key in seen:
+            raise ValueError(f"{rel}:{i+1}: ficha duplicada para {key}")
+        seen.add(key)
+        end = next((j for j in visible if j > heading_i and re.match(r'^#{1,3} |^<a id=', lines[j])), len(lines))
+        body = "\n".join(lines[heading_i + 1:end]).strip()
+        fields = {}
+        starts = [j for j in visible if i + 1 < j < end and re.match(r"^- \*\*[^*]+\*\*:", lines[j])]
+        for j, stop in zip(starts, starts[1:] + [end]):
+            name, first = lines[j][4:].split("**:", 1)
+            value = "\n".join([first, *lines[j + 1:stop]])
+            if name in fields and name != "E se??":
+                raise ValueError(f"{key}: campo duplicado {name}")
+            fields[name] = value.strip()
+            if not fields[name] or (name == "E se??" and not re.fullmatch(r".+?\s+→\s+.+", fields[name], re.S)):
+                raise ValueError(f"{key}: campo incompleto {name}")
+        for name in ("Quem", "Quando", "O quê", "Por que", "Onde", "Como", "Quanto", "E se??"):
+            if not fields.get(name):
+                raise ValueError(f"{key}: falta {name}")
+        if not title:
+            title = next((ln.strip() for ln in body.splitlines() if ln.strip() and not re.match(r"^- \*\*[^*]+\*\*:", ln)), "")
+        items.append(dict(localizador=key, titulo=title or key, ancora=f"{rel}#{key.lower()}",
+                          quem=fields["Quem"], quando=fields["Quando"],
+                          faca=rebase_links(fields["Como"], rel),
+                          ficha=rebase_links(body, rel), local=True))
+        pos = next((k for k in range(pos, len(visible)) if visible[k] > heading_i), len(visible))
     return items
+
+
+def project_hub(text, tactics):
+    """Reconciliar apenas as linhas do Napkin na tabela canônica."""
+    if not tactics and "[Tática](napkin.md#" not in text:
+        return text
+    lines = text.splitlines(keepends=True)
+    headers = [i for i, line in enumerate(lines) if line.strip() == HUB_HEADER]
+    if not headers:
+        if not tactics:
+            return text
+        pos = next((i for i, line in enumerate(lines) if line.strip() == "<!-- gatilhos-manuais:END -->"), len(lines))
+        lines[pos:pos] = ["\n", HUB_HEADER + "\n", HUB_RULE + "\n", "\n"]
+        headers = [pos + 1]
+    start = headers[0] + 2
+    if len(headers) != 1 or start > len(lines) or lines[start-1].strip() != HUB_RULE:
+        raise ValueError("Tabela de gatilhos ambígua ou sem separador")
+    end = next((i for i in range(start, len(lines)) if not lines[i].strip().startswith("|")), len(lines))
+    manual = [line for line in lines[start:end] if not re.search(r"\| \[Tática\]\(napkin\.md#[a-z0-9-]+\) \|\s*$", line)]
+    if tactics:
+        lines[start - 1] = lines[start - 1].rstrip("\n") + "\n"
+        if manual:
+            manual[-1] = manual[-1].rstrip("\n") + "\n"
+    reserved = {line.split("|")[1].strip() for line in manual}
+    for item in tactics:
+        key = item["localizador"]
+        if key in reserved:
+            raise ValueError(f"{key}: migrar a ficha existente antes de projetar")
+        cells = [html.escape(" ".join(value.split()), quote=False).replace("|", "&#124;")
+                 for value in (key, item["quem"], item["quando"])]
+        manual.append("| " + " | ".join(cells) + f" | [Tática](napkin.md#{key.lower()}) |\n")
+    return "".join(lines[:start] + manual + lines[end:])
 
 
 def resolve_sources(repo, override):
@@ -226,7 +358,7 @@ def git_ls_files(repo):
 def sources_table(repo, rels, sent):
     rows = []
     for rel in rels:
-        digest = hashlib.sha256((repo / Path(rel)).read_bytes()).hexdigest()
+        digest = digest_of(repo / Path(rel))
         rows.append({"caminho": rel, "sha256": digest, "enviado": rel in sent})
     return rows
 
@@ -289,7 +421,7 @@ def render(repo, data):
     out.append("## Como usar este playbook")
     out.append("")
     out.append("Projecao GERADA das regras de decisao deste repo; a decisao completa mora na fonte citada.")
-    out.append("Executar uma regra exige ler a fonte; extratos terminam em '...' quando truncados.")
+    out.append("Extratos terminam em '...' quando truncados. Táticas promovidas incluem a ação integral na seção de procedimentos.")
     out.append("Regenerar apos editar fonte: `python -B %s --repo . --write`." % GENERATED_BY)
     out.append("Verificar frescor: `python -B %s --repo . --check` (exit 0 limpo, exit 2 drift)." % GENERATED_BY)
     out.append("Ativar trava de commit: `git config core.hooksPath tools/playbook/hooks`.")
@@ -300,7 +432,7 @@ def render(repo, data):
     by_loc = {r["locator"]: r for r in data["rules"]}
     assoc = {}
     for it in data["napkin"]:
-        if it["localizador"] and it["localizador"] in by_loc:
+        if "ficha" not in it and it["localizador"] and it["localizador"] in by_loc:
             assoc.setdefault(it["localizador"], []).append(it)
     if not data["rules"]:
         out.append("- (nenhuma regra com localizador decodificada neste repo; veja Secoes nao decodificadas)")
@@ -334,6 +466,9 @@ def render(repo, data):
     out.append("## Runbook <-> Playbook (procedimentos)")
     out.append("")
     for it in data["napkin"]:
+        if "ficha" in it:
+            out.extend(["", "### `%s` — %s" % (it["localizador"], it["titulo"]), "", it["ficha"], ""])
+            continue
         out.append("- [%s] %s - Faca: %s -> `%s (local)`"
                    % (it["data"], it["titulo"], it["faca"] or "ver fonte", it["ancora"]))
     if not data["napkin"]:
@@ -353,11 +488,13 @@ def render(repo, data):
     for row in rows:
         out.append("| `%s` | `%s` | %s |" % (row["caminho"], row["sha256"], "sim" if row["enviado"] else "nao"))
     out.append("")
+    out.append("sha256 = conteudo com fim de linha normalizado (CRLF -> LF); so bate com `sha256sum` do arquivo se ele estiver em LF.")
+    out.append("")
     out.append("## Superficie enviada vs local")
     out.append("")
     out.append("- O clone entrega: raiz commitada (fontes enviadas, PLAYBOOK.md, PLAYBOOK.index.json, tools/).")
     out.append("- Nao viajam: `.agents/` inteiro (napkin, trilhos, auditorias) - itens marcados (local).")
-    out.append("- Como reagir: regra completa esta na fonte enviada; procedimento (local) pede data e localizador ao dono.")
+    out.append("- Para táticas promovidas, consulte o campo Como neste Playbook. Para extratos locais, consulte a fonte pelo localizador.")
     out.append("")
     out.append("## Secoes nao decodificadas")
     out.append("")
@@ -409,19 +546,53 @@ def main():
     ap = argparse.ArgumentParser(description="Projecao PLAYBOOK (generico, dex-playbook-entrada)")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--sources", default="", help="override: caminho1,caminho2 (POSIX, relativos ao repo)")
-    mode = ap.add_mutually_exclusive_group(required=True)
+    mode = ap.add_mutually_exclusive_group(required=False)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--check-sent", action="store_true")
+    ap.add_argument("--schema", action="store_true",
+                    help="imprime o contrato do gerador e sai (triade documental)")
+    ap.add_argument("--usage", action="store_true",
+                    help="imprime receitas canonicas e sai (triade documental)")
     args = ap.parse_args()
+    if not (args.schema or args.usage or args.write or args.check or args.check_sent):
+        ap.error("one of the arguments --write --check --check-sent is required")
+    if args.schema:
+        print(json.dumps({
+            "contract": "dex.playbook.projection.v1",
+            "repo": "raiz do repo com .agents/napkin.md e fontes declaradas",
+            "modes": ["--write", "--check", "--check-sent"],
+            "ficha_promovida": "heading so-gatilho (### `GATILHO`); legado <a id> aceito em leitura; slug = gatilho.lower()",
+            "selo": "pb-<8hex> = sha256(localizador#slug)[:8]",
+            "digest_fonte": "sha256 do conteudo com CRLF normalizado para LF (independente de core.autocrlf e de .gitattributes)",
+            "outputs": ["PLAYBOOK.md", "PLAYBOOK.index.json", "indice de taticas no hub"],
+        }, ensure_ascii=False, indent=2))
+        return 0
+    if args.usage:
+        print("USO: python -B tools/playbook/generate-playbook.py --repo . --write  # regenera projecao")
+        print("     python -B tools/playbook/generate-playbook.py --repo . --check  # exit 0 FRESCO / 2 drift")
+        print("FONTE EDITADA -> regenere NA MESMA SESSAO (hook pre-commit cobra FRESCO).")
+        return 0
     repo = Path(args.repo).resolve()
 
-    data = collect(repo, args.sources)
+    try:
+        data = collect(repo, args.sources)
+        tactics = [it for it in data["napkin"] if "ficha" in it]
+        hub = repo / ".agents/GATILHOS-VIVOS.md"
+        original = projected = ""
+        if not args.check_sent and any(s["caminho"] == ".agents/napkin.md" for s in data["fontes"]):
+            original = hub.read_text(encoding="utf-8-sig") if hub.exists() else ""
+            projected = project_hub(original or ("# Gatilhos Vivos\n" if tactics else ""), tactics)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     md_text = render(repo, data)
     idx_text = json.dumps(build_index(data), ensure_ascii=False, indent=2) + "\n"
     md_path, idx_path = repo / "PLAYBOOK.md", repo / "PLAYBOOK.index.json"
 
     if args.write:
+        if projected != original:
+            write_bytes(hub, projected)
         write_bytes(md_path, md_text)
         write_bytes(idx_path, idx_text)
         print("PLAYBOOK written: %d regras, %d itens runbook, %d nao decodificadas, fontes: %s"
@@ -429,7 +600,7 @@ def main():
         return 0
 
     if args.check:
-        problems = []
+        problems = ["GATILHOS-VIVOS divergente do Napkin"] if projected != original else []
         for path, want, label in ((md_path, md_text, "PLAYBOOK.md"), (idx_path, idx_text, "PLAYBOOK.index.json")):
             if not path.exists():
                 problems.append("%s ausente" % label)
@@ -460,7 +631,7 @@ def main():
             if not path.exists():
                 problems.append("fonte enviada ausente: %s" % row["caminho"])
                 continue
-            if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
+            if digest_of(path) != row["sha256"]:
                 problems.append("sha256 divergente: %s" % row["caminho"])
         if revision_of(idx.get("fontes", []), only_sent=True) != idx.get("sent_revision"):
             problems.append("sent_revision divergente")

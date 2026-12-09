@@ -1,5 +1,61 @@
 # Agent Instructions
 
+<!-- dex-demandas:ponteiro -->
+## DEMANDAS — a palavra do dono não se perde (ponteiro da skill `dex-demandas`)
+
+- **O que é**: pacto permanente do dono com as sessões deste projeto — decisão,
+  regra, exceção ou compromisso, com quem faz o quê e quando. 1 arquivo por
+  demanda em `.agents/DEMANDAS/`.
+- **Concluídas ficam em `.agents/DEMANDAS/CONCLUIDOS/` com índice próprio**,
+  fora do contexto quente. Só se abrem quando precisar do histórico.
+- **Ponteiro a carregar no contexto quente (TODO início de janela)**: leia
+  `.agents/DEMANDAS/INDEX.md` inteiro — a tabela segue a ordem em que cada
+  demanda dispara. O ponteiro correto é o INDEX; slug não se decora. Abra a
+  ficha quando o gatilho dela aparecer no trabalho.
+- **Como pesquisar**: `rg --hidden -i -F "<frase>" .agents/DEMANDAS/`
+  (`--hidden` porque a pasta vive sob `.agents/`). Responde pelo slug ou pelo
+  campo "Busca também por" da ficha.
+- **Como achar fácil**: pelo gatilho — seção `## Gatilho` da ficha diz QUANDO
+  ele dispara; a regra a cumprir está em `## Regra`; a fonte que manda em
+  `## Fonte viva`.
+- **Depois de COMPACTAÇÃO: RECARREGUE.** Houve compactação (resumo de contexto,
+  "continuação de sessão", recibo pós-compactação cobrando) ⇒ releia o INDEX e,
+  de cada ficha que o bloco em curso aciona, a seção `## Regra` — ANTES de
+  seguir e de novo no fechamento do bloco. Demanda lido antes da compactação
+  NÃO vale de memória: o resumo não é a palavra do dono.
+- **Fixar ou emendar**: skill `dex-demandas` (molde de 12 partes; emenda
+  nunca apaga; demanda de um bloco só fica fora).
+- **Conferir o ponteiro** (PowerShell `$env:USERPROFILE` / Git Bash `$USERPROFILE`;
+  nunca caminho de usuário escrito literal):
+  `python -X utf8 -B "$USERPROFILE/.agents/skills/dex-demandas/scripts/instalar-ponteiro.py" --check`
+<!-- /dex-demandas:ponteiro -->
+<!-- dex-combinados:ponteiro -->
+## COMBINADOS — a palavra do dono não se perde (ponteiro da skill `dex-combinados`)
+
+- **O que é**: pacto permanente do dono com as sessões deste projeto — decisão,
+  regra, exceção ou compromisso, com quem faz o quê e quando. 1 arquivo por
+  combinado em `.agents/COMBINADOS/`.
+- **Ponteiro a carregar no contexto quente (TODO início de janela)**: leia
+  `.agents/COMBINADOS/INDEX.md` inteiro — a tabela segue a ordem em que cada
+  combinado dispara. O ponteiro correto é o INDEX; slug não se decora. Abra a
+  ficha quando o gatilho dela aparecer no trabalho.
+- **Como pesquisar**: `rg --hidden -i -F "<frase>" .agents/COMBINADOS/`
+  (`--hidden` porque a pasta vive sob `.agents/`). Responde pelo slug ou pelo
+  campo "Busca também por" da ficha.
+- **Como achar fácil**: pelo gatilho — seção `## Gatilho` da ficha diz QUANDO
+  ele dispara; a regra a cumprir está em `## Regra`; a fonte que manda em
+  `## Fonte viva`.
+- **Depois de COMPACTAÇÃO: RECARREGUE.** Houve compactação (resumo de contexto,
+  "continuação de sessão", recibo pós-compactação cobrando) ⇒ releia o INDEX e,
+  de cada ficha que o bloco em curso aciona, a seção `## Regra` — ANTES de
+  seguir e de novo no fechamento do bloco. Combinado lido antes da compactação
+  NÃO vale de memória: o resumo não é a palavra do dono.
+- **Fixar ou emendar**: skill `dex-combinados` (molde de 12 partes; emenda
+  nunca apaga; combinado de um bloco só fica fora).
+- **Conferir o ponteiro** (PowerShell `$env:USERPROFILE` / Git Bash `$USERPROFILE`;
+  nunca caminho de usuário escrito literal):
+  `python -X utf8 -B "$USERPROFILE/.agents/skills/dex-combinados/scripts/instalar-ponteiro.py" --check`
+<!-- /dex-combinados:ponteiro -->
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 ## Quick Reference
