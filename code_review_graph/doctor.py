@@ -642,6 +642,15 @@ def check_graph(root: Path) -> tuple[dict[str, Any], list[Finding]]:
         findings.append(Finding(
             INFO, f"{summary}. Cannot tell which commit it was built at.",
         ))
+    # SINAPSE (POC graphrag-poc): avisos de igraph ausente e community_summaries
+    # stale — informativos (OK/INFO), nunca FAIL: o grafo funciona sem eles.
+    try:
+        from .community_summaries import sinapse_warnings_conn
+
+        for aviso in sinapse_warnings_conn(conn):
+            findings.append(Finding(INFO, f"SINAPSE: {aviso}"))
+    except Exception:
+        pass  # SINAPSE ausente (wheel antigo) nao pode derrubar o doctor
     return info, findings
 
 

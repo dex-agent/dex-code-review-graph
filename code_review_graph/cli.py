@@ -202,6 +202,8 @@ _BANNER_GROUPS: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         ("flow", "Show one execution flow"),
         ("communities", "List groups of related code"),
         ("community", "Show one group"),
+        ("community-summary", "Show the SINAPSE semantic summary of one community"),
+        ("ask", "SINAPSE: ask the graph (local/global over community summaries)"),
         ("large-functions", "Find very long functions and classes"),
         ("visualize", "Draw the graph as an interactive page"),
         ("wiki", "Write a Markdown wiki from the graph"),
@@ -1602,6 +1604,12 @@ def _handle_forget(args, repo_root: Path, db_path: Path, *, legacy: bool = False
                 lock.release()
 
 
+def community_summary_text(store, community_id: int) -> str:
+    """SINAPSE: one community summary as CLI text (delegates to the module)."""
+    from .community_summaries import community_summary_text as _text
+    return _text(store, community_id)
+
+
 def main() -> None:
     """Main CLI entry point.
 
@@ -2559,6 +2567,19 @@ def build_parser() -> argparse.ArgumentParser:
     community_selector.add_argument("--name", default=None)
     community_cmd.add_argument("--members", action="store_true")
     community_cmd.add_argument("--repo", default=None, help="Repository root (auto-detected)")
+
+    community_summary_cmd = sub.add_parser(
+        "community-summary",
+        help="Show the SINAPSE semantic summary of one community",
+    )
+    community_summary_cmd.add_argument("--id", type=_positive_int, required=True)
+    community_summary_cmd.add_argument("--repo", default=None, help="Repository root (auto-detected)")
+
+    ask_cmd = sub.add_parser("ask", help="SINAPSE: ask the graph over community summaries")
+    ask_cmd.add_argument("question", help="Natural-language question about the code architecture")
+    ask_cmd.add_argument("--mode", choices=["local", "global"], default="local")
+    ask_cmd.add_argument("--limit", type=_positive_int, default=3)
+    ask_cmd.add_argument("--repo", default=None, help="Repository root (auto-detected)")
 
     architecture_cmd = sub.add_parser("architecture", help="Show architecture overview")
     architecture_cmd.add_argument(
@@ -3543,6 +3564,15 @@ def _dispatch() -> None:
                 else:
                     print("Open in browser to explore.")
 
+        elif args.command == "community-summary":
+            from .community_summaries import community_summary_text
+            print(community_summary_text(store, community_id=args.id))
+        elif args.command == "ask":
+            from .community_summaries import ask_from_repo_root
+            result = ask_from_repo_root(
+                root, args.question, mode=args.mode, limit=args.limit,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
         elif args.command == "wiki":
             from .incremental import get_data_dir
             from .wiki import generate_wiki

@@ -491,6 +491,33 @@ async def run_postprocess_tool(
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
+async def community_ask(
+    question: str,
+    mode: str = "local",
+    repo_root: Optional[str] = None,
+) -> dict:
+    """SINAPSE: ask the code graph over community summaries.
+
+    Local mode ranks communities by question overlap and returns each
+    community's semantic summary plus its top symbols. Global mode returns
+    the map-reduce outline of every community. Builds summaries on first
+    use when the community_summaries table is empty.
+    """
+    root = _resolve_repo_root(repo_root)
+    return await _offload(
+        "community_ask",
+        lambda: _community_ask_sync(root, question, mode),
+        root,
+    )
+
+
+def _community_ask_sync(repo_root: str, question: str, mode: str) -> dict:
+    from .community_summaries import ask_from_repo_root
+
+    return ask_from_repo_root(repo_root, question, mode=mode)
+
+
+@mcp.tool(annotations={"readOnlyHint": True})
 async def get_minimal_context_tool(
     task: str = "",
     changed_files: Optional[list[str]] = None,
