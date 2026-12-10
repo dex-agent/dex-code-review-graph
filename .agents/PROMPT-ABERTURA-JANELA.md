@@ -202,8 +202,10 @@ nao vira zero.
    gravada exige espelho dex-memoria na MESMA sessao (recibo COMMITTED); atraso se paga na
    sessao que descobre. Denso: AGENTS global `PADRAO-FECHAMENTO-BLOCO`, `AS-3-DORES-MEMORIA`.
 4. COMMIT-POR-BLOCO-NAO-ACUMULE: 1 bloco concluido = 1 commit pequeno COM PUSH; quem alterou
-   responde pelo commit; o commit e passo NOMEADO.
-5. AUDIO BRUNINHA-AGULHA a cada avanco substancial ($dex-audio na sessao, com idempotency-key;
+   responde pelo commit; o commit e passo NOMEADO usando @agent-fechamento (fallback da tabela
+   `zcode-maestro-regente/references/agentes-fixos.json` — kimi -> glm53; DESVIO-DECLARADO se cair).
+5. AUDIO BRUNINHA-AGULHA usando @agent-audio (variaveis @agent-audio-1..4) a cada avanco substancial
+   ($dex-audio na sessao, com idempotency-key;
    roteiro NORMALIZADO e TEXTO PURO de fala — sem sigla crua, sem Markdown: sigla fora da
    allowlist da dex-normalizar-fala se escreve por extenso, e o motor nao stripa Markdown).
 6. FEEDBACK REVERSO no encerramento de bloco longo: o dono pergunta o que ELE pode melhorar;
@@ -240,11 +242,17 @@ bootstrap; se nao estiveram, le os dois ANTES de agir; `PLAYBOOK.md` na raiz qua
    `$dex-fechamento-projeto-atualizado`; sem este rito, o rito NAO rodou (fiscal:
    `$guarda-plaquinhas`).
 - **ESPELHO na MESMA sessao**: auto-memory do host gravada → espelho `dex-memoria` na MESMA
-   janela (recibo COMMITTED + `consciencia-memorias`); backlog acumulado = espelho nao rodou;
-   quem descobre paga.
+   janela (recibo COMMITTED + `consciencia-memorias`) usando @agent-memoria (variaveis
+   @agent-memoria-1..4); backlog acumulado = espelho nao rodou; quem descobre paga.
+7. SCHEMA ANTES DE CRIAR — arquivo governado por schema (issue do tracker, trilho SPT, recibo, ficha): ler o .schm.md da skill dona e usar a ferramenta canônica ANTES de criar; nunca copiar a forma de um exemplo à mão (exemplo é pista; schema é a fonte — medido: 4 issues reescritas por não ler o schema; "pra explicar/criar, tu precisa entender").
+
+**Especialistas fixos nos ritos da casa** (a lista viva e a fonte:
+`zcode-maestro-regente/references/agentes-fixos.json` — os nomes abaixo sao os da frota atual):
+fiscal do fechamento @agent-fiscal-1 · garimpo de memoraveis @agent-garimpeiro-1 ·
+issues do tracker @agent-fechador-de-issue · pesquisa read-only @agent-finder-pesquisador-1 ·
+audio @agent-audio · memoria @agent-memoria · fechamento/commit @agent-fechamento.
 
 **Nota do carimbo**: o dono pode re-carimbar este literal com o texto dele a qualquer momento
 (neste canonico, emenda no corpo mesmo; no hibrido instalado por projeto, emenda = versao
 nova acima do fence legado do dono); enquanto nao houver carimbo proprio, este texto
 e o literal de abertura efetivo.
-7. SCHEMA ANTES DE CRIAR — arquivo governado por schema (issue do tracker, trilho SPT, recibo, ficha): ler o .schm.md da skill dona e usar a ferramenta canônica ANTES de criar; nunca copiar a forma de um exemplo à mão (exemplo é pista; schema é a fonte — medido: 4 issues reescritas por não ler o schema; "pra explicar/criar, tu precisa entender").
