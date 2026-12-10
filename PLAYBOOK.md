@@ -4,8 +4,8 @@ description: "Regras de decisao e procedimentos deste projeto - projecao gerada 
 type: playbook
 generated_by: "tools/playbook/generate-playbook.py"
 authority: derived_projection
-sources_revision: "sha256:baa6bea194cd9076d57012054937cc14f17262a56bd861b62ff875e578c63004"
-sent_revision: "sha256:baa6bea194cd9076d57012054937cc14f17262a56bd861b62ff875e578c63004"
+sources_revision: "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4"
+sent_revision: "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4"
 do_not_edit: true
 ---
 # Playbook - code-review-graph
@@ -54,7 +54,7 @@ Destinatario do projeto: `--check-sent` valida as fontes enviadas neste clone.
 
 | caminho | sha256 | Enviado? |
 | --- | --- | --- |
-| `AGENTS.md` | `0c451eebf023c0614e5e2d5ed42d72b915049acde5bfe23bd7d51c518ac2a70e` | sim |
+| `AGENTS.md` | `5e2edcf12b5233bcd645e38c4136ba26cb515a8f749c32a20a129ed82915c4d4` | sim |
 | `.agents/napkin.md` | `ae6fb07ce5c6a1910078deeac56ac749157c4803c7eb1e545a8389d628102ae3` | sim |
 | `.agents/PLAN-TASKS/ACTIVE.md` | `d19ea86493c8c9f2ee275182f436427ea5f7c01d32897d7d9049b16f003e727d` | sim |
 

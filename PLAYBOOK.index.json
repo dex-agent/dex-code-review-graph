@@ -3,8 +3,8 @@
   "generated_by": "tools/playbook/generate-playbook.py",
   "authority": "derived_projection",
   "repo_name": "code-review-graph",
-  "sources_revision": "sha256:baa6bea194cd9076d57012054937cc14f17262a56bd861b62ff875e578c63004",
-  "sent_revision": "sha256:baa6bea194cd9076d57012054937cc14f17262a56bd861b62ff875e578c63004",
+  "sources_revision": "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4",
+  "sent_revision": "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4",
   "rules": [
     {
       "seal": "pb-cea2d42b",
@@ -83,7 +83,7 @@
   "fontes": [
     {
       "caminho": "AGENTS.md",
-      "sha256": "0c451eebf023c0614e5e2d5ed42d72b915049acde5bfe23bd7d51c518ac2a70e",
+      "sha256": "5e2edcf12b5233bcd645e38c4136ba26cb515a8f749c32a20a129ed82915c4d4",
       "enviado": true
     },
     {

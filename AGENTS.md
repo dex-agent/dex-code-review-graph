@@ -237,3 +237,4 @@ Ativar trava de commit: `git config core.hooksPath tools/playbook/hooks`.
 9. ENSAIO de commit em indice temporario NASCE de git read-tree HEAD antes do add (sem isso: diff ficticio de 578 skills).
 10. ASPAS SIMPLES aninhadas em string YAML de aspas simples quebram o frontmatter (aspas internas viram duplas).
 Denso: AGENTS global (LEIS-JANELA-FRIA-261210) — fonte unica da sintaxe integral.
+11. SCHEMA ANTES DE CRIAR: ler o .schm.md da skill dona + usar a ferramenta canonica ANTES de criar arquivo governado (issue/trilho/recibo/ficha); nunca copiar a forma de um exemplo a mao (medido: 4 issues reescritas).
