@@ -4,8 +4,8 @@ description: "Regras de decisao e procedimentos deste projeto - projecao gerada 
 type: playbook
 generated_by: "tools/playbook/generate-playbook.py"
 authority: derived_projection
-sources_revision: "sha256:09f6fb7c428b91f6604df5eb24b703c69c0c25b996b2a4dad15810dbf174cf4b"
-sent_revision: "sha256:09f6fb7c428b91f6604df5eb24b703c69c0c25b996b2a4dad15810dbf174cf4b"
+sources_revision: "sha256:baa6bea194cd9076d57012054937cc14f17262a56bd861b62ff875e578c63004"
+sent_revision: "sha256:baa6bea194cd9076d57012054937cc14f17262a56bd861b62ff875e578c63004"
 do_not_edit: true
 ---
 # Playbook - code-review-graph
@@ -54,9 +54,9 @@ Destinatario do projeto: `--check-sent` valida as fontes enviadas neste clone.
 
 | caminho | sha256 | Enviado? |
 | --- | --- | --- |
-| `AGENTS.md` | `65fdf52efc47a893a022c2c794a3115a5aa618575a073a195e5a91cfbe089196` | sim |
+| `AGENTS.md` | `0c451eebf023c0614e5e2d5ed42d72b915049acde5bfe23bd7d51c518ac2a70e` | sim |
 | `.agents/napkin.md` | `ae6fb07ce5c6a1910078deeac56ac749157c4803c7eb1e545a8389d628102ae3` | sim |
-| `.agents/PLAN-TASKS/ACTIVE.md` | `0aff929ba052bee8e4524870b3ac8b67568bfaddff37688faf81faea82478b67` | sim |
+| `.agents/PLAN-TASKS/ACTIVE.md` | `d19ea86493c8c9f2ee275182f436427ea5f7c01d32897d7d9049b16f003e727d` | sim |
 
 sha256 = conteudo com fim de linha normalizado (CRLF -> LF); so bate com `sha256sum` do arquivo se ele estiver em LF.
 
@@ -77,3 +77,4 @@ sha256 = conteudo com fim de linha normalizado (CRLF -> LF); so bate com `sha256
 - Graphify local -> `AGENTS.md#L175` (sem token de localizador)
 - Continuidade local (leitura obrigatória antes de trabalho não trivial) -> `AGENTS.md#L190` (sem token de localizador)
 - Toolsbook — consulta e registro de ferramentas -> `AGENTS.md#L206` (sem token de localizador)
+- LEIS-JANELA-FRIA-261210 (espelhadas do AGENTS global — valem nesta bancada) -> `AGENTS.md#L228` (sem token de localizador)

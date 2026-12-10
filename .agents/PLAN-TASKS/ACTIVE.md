@@ -1,3 +1,4 @@
+- **[2026-12-09 — Dependências npm 0059 (dex-PPIRTV): Trilho `2026-12-09-dependencias-npm-0059.md` CONCLUÍDO (spt_validate valid=true; S13 pago desafio 18/78; lanes bf812b8+9f0e371 pushadas; audit 17→1 críticos 0; Dependabot 62→0)**: lane 1 patch/minor + lane 2 major vitest 5.1.2 com saída B tipada; GO-PADRAO do dono em curso pela bancada CRG.
 # Trilho ativo
 
 - [Identidade JS/TS/TSX: update reparseia grafo antigo (ISSUE-LOCAL-0011)](2026-12-08-identity-js-update-0011.md) | `identity-js-update-0011-20261208` | PRONTO 2026-12-08: desenho da cura na causa (versao de identidade JS no padrao csharp/nested_scope), teste de integracao RED->GREEN e aviso no doctor; a sessao executa A-01 a A-06.

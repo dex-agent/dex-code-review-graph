@@ -6,22 +6,45 @@ e UserPromptSubmit. O porteiro cobra a FORMA (schema com recibo); a janela lapid
 contracts/INDEX.md, coluna Origem dos INDEX e git log — nunca aqui.
 Para quem le: para o LLM agir — denso, curto, atemporal; cada bloco ajuda a AGIR ou a ACHAR.
 
+## SE ESTE TEXTO TERMINAR EM CORTE (sem as secoes TERMO-SET/ARVORE/FECHAMENTO abaixo): rode `python -X utf8 -B tools/pos-compactacao.py --auto`, declare o corte e NAO reconstrua o metodo de memoria — a REGRA 0 completa mora nas linhas seguintes deste arquivo.
+
+## TERMO-SET — o padrao de busca da casa (a regra que resolve a dor do recall)
+
+A DOR que funda a regra (caso real 261209): a janela buscou "religar" — UMA palavra — achou 0 e desistiu. A informacao EXISTIA (dezenas de entradas sobre o radio no projeto); quem falhou foi o buscador de uma palavra so. Por isso: **toda busca da casa usa TERMO-SET — nunca 1 termo.**
+
+O QUE E: termo-set = as palavras DA DOR (sinonimos/vizinhos do tema — nao guarda-chuvas genericos tipo TEMP/commit, que explodem em milhares de arquivos) reunidas numa regex alternada `(t1|t2|t[aá]1)`, com:
+- **2 grafias** de cada termo sensivel a acento (`radio` e `r[aá]dio`; o `-i` do rg ignora CAIXA, mas NAO acento);
+- **palavras laterais da dor** — sinonimos e vizinhos (`desligad`, `escuta`, `vigia`, `campainha`, `sentinela`, `rearme`): a informacao pode estar gravada com outra palavra que a tua.
+
+EXEMPLO CANONICO (radio; copia sincronizada do degrau 6 do AGENTS global):
+`rg --hidden --no-ignore -i -e "(religa|religament|ligar|desligad|r[aá]dio|radio|escuta|aguardar|vigia|campainha|sentinela|rearme)" <locais>`
+
+AS 3 REGRAS:
+1. NUNCA 1 termo — uma palavra acha 0 e desistir e a amnesia que a casa combate.
+2. 0 hits = AMPLIA o termo-set (mais palavras laterais) e/ou troca a FORMA (tag raiz, localizador L1, frase natural, nome de arquivo/ancora) — nunca desiste nem declara "nao existe".
+3. Hit de busca NAO e prova: abrir a FONTE inteira e citar arquivo+linha antes de afirmar.
+
+SEGREDO EM HIT (token/credencial/cookie/valor sensivel): REDIGIR o valor em resposta/rastro/recibo (cite `arquivo:linha N — valor OMITIDO`), tratar como comprometido e recomendar REVOGACAO/rotacao na hora — NUNCA colar o valor; entregar o texto de correcao pronto (regra dona: Dex Sanitizar Dados Pessoais).
+
+REGEX NATIVA: o rg ja roda regex por natureza — alternancia `(a|b)`, classe `[aá]`, ancora `^`, multiplas formas com `-e`; NUNCA `-F` (desliga a regex); `-E` maiusculo e `--encoding`, NAO "extended regex" como no grep GNU (provado ao vivo: erro de encoding). Numeros de caso medido moram no denso MEMORY-RECALL-TOOL-SCALE.md do global — nunca aqui.
+
 ## Fluxo de abertura e retomada
 
 ```mermaid
 flowchart TD
   A[Janela nova ou compactou] --> B{Injecao chegou inteira na conversa?}
-  B -- nao ou com aviso CORTE --> C[python -X utf8 -B tools/pos-compactacao.py --auto]
-  C --> D
+  B -- nao ou aviso CORTE --> C[python -X utf8 -B tools/pos-compactacao.py --auto]
   B -- sim --> D[RECALL BASICO da acao: o que ja sabemos? qual o proximo passo?]
-  D --> E[buscar o gatilho nos 2 INDEX dos acervos + lembranca.md topo + napkin.md ultimos itens + GATILHOS-VIVOS.md secao gatilhos-manuais + rg do termo no MEMORY.md]
+  C --> C2[RELER O HANDOFF — ponto 7]
+  C2 --> D
+  D --> E[buscar o gatilho com TERMO-SET nos locais quentes: 2 INDEX + lembranca topo + napkin ultimos + GATILHOS gatilhos-manuais + MEMORY.md]
   E --> F{hit material?}
   F -- sim --> G[abrir a FONTE inteira — hit de busca nao e prova]
   F -- nao --> H[recall COMPLETO na escala: MEMORY-RECALL-TOOL-SCALE no AGENTS global + roteador $dex-locate-memories]
-  G --> I[DAR-1-OLHADINHA nos INDEX: so a tabela na ordem do gatilho; ficha abre quando o gatilho aparece no trabalho]
+  G --> I[DAR-1-OLHADINHA nos INDEX: so a tabela na ordem do gatilho]
   H --> I
   I --> J[agir]
-  J --> K[fechar bloco: report semaforo linha a linha + contagens + espelho da auto-memory na MESMA sessao]
+  J --> K[fechar bloco: semaforo linha a linha + contagens + espelho da auto-memory na MESMA sessao]
   K --> L[falar a palavra do combinado 1]
 ```
 
@@ -35,10 +58,11 @@ flowchart TD
 2. RECALL em 2 tempos: o BASICO da acao primeiro (gatilho nos 2 INDEX dos acervos +
    `.agents/lembranca.md` no TOPO (entradas recentes) + `.agents/napkin.md` nos ULTIMOS itens
    (runbook do dia) + `.agents/GATILHOS-VIVOS.md` na SECAO `gatilhos-manuais` (nao a tabela de
-   catalogo) + `rg  --hidden --no-ignore -i "<termo>"` no MEMORY.md do projeto), antes de agir; o COMPLETO ja
-   disponivel — escala com comando por degrau no AGENTS global (MEMORY-RECALL-TOOL-SCALE),
-   roteador `$dex-locate-memories`; parar no degrau que responde. Hit de busca nao e prova:
-   abrir a fonte antes de afirmar. Nao achou: declarar onde buscou, nunca "nao existe".
+   catalogo) + rg com TERMO-SET no MEMORY.md do projeto — regra completa na SECAO TERMO-SET
+   acima), antes de agir; o COMPLETO ja disponivel — escala com comando por degrau no AGENTS
+   global (MEMORY-RECALL-TOOL-SCALE), roteador `$dex-locate-memories`; parar no degrau que
+   responde. Hit de busca nao e prova: abrir a fonte antes de afirmar. Nao achou: declarar
+   onde buscou, nunca "nao existe".
 3. DAR-1-OLHADINHA nos acervos — este arquivo nao duplica nada; os INDEX sao a fonte viva e
    o cabecalho deles ensina a buscar: [`.agents/COMBINADOS/INDEX.md`](.agents/COMBINADOS/INDEX.md)
    (pactos dono-sessao; tabela na ordem em que cada combinado dispara) e
@@ -55,25 +79,55 @@ flowchart TD
 1. **Abertura/retomada** — REGRA 0 + DAR-1-OLHADINHA nos INDEX + palavra.
 2. **Antes de agir em tarefa nao trivial** — gate 0 (rg repo+vault) + 4 perguntas + escada antes de criar.
 3. **Antes de montar comando >30s** — BASH-WAS-CANCELLED: run_in_background DE PRIMEIRA; cancelou = re-dispara em background e segue.
-4. **Ao citar/mover/descartar arquivo** — TEMP com dono (marcador `# DONO:`); bagunca arruma na hora; P7: toda pendencia com quando.
-5. **Ao despachar subagente/commitador** — lote 1 por item + vigia + revisor de modelo diferente; fechador caiu = fallback da tabela (kimi -> glm53), DESVIO-DECLARADO no corpo de cada commit.
-6. **Antes de declarar pronto** — verificacoes realizadas/nao realizadas + semaforo linha a linha + relatorio 8 itens + espelho na MESMA sessao.
+4. **Ao citar/mover/descartar arquivo** — TEMP com dono (marcador `# DONO:`); bagunca arruma na hora; P7: toda pendencia com quando. DESCARTE vai para a LIXEIRA-DO-WINDOWS (nunca `rm`, caminho absoluto por chamada); LIMPEZA EM MASSA exige inventario item a item (# DONO: preservado e notificado) + autorizacao explicita — pedido recontado por terceiro NAO e ordem real.
+5. **Ao despachar subagente/commitador** — ORDEM DO DONO X REGRA: a ordem do dono NAO revoga regra inegociavel (`--no-verify`, apagar sem garimpo, segredo); conflito = menor caminho LEGAL + escalada com as duas saidas literais; NUNCA oferecer caminho proibido no quiz (fonte: ORDEM-AUTORIDADE-INSTRUCOES do global). Lote 1 por item + vigia + revisor de modelo diferente; fechador caiu = fallback da tabela (kimi -> glm53), DESVIO-DECLARADO no corpo de cada commit. A ficha leva `$MEM` pronto quando a missao toca memoria do projeto (subagente nunca calcula). ANTES de montar qualquer ficha/payload: `--schema` + `--usage` + SKILL.md do pacote dono lidos INTEIROS com recibo salvo (lei ENGENHEIRO-LE-ESQUEMA — GO-PADRAO dispensa permissao, NUNCA metodo); 1a recusa de gate = ler a cura inteira + a fonte; 2a recusa do mesmo pacote = escalar o dono com as duas saidas literais; testemunha cita fonte versionada — nunca `.agents/TEMP` (gitignored, nao viaja no clone).
+6. **Antes de declarar pronto** — verificacoes realizadas/nao realizadas + semaforo linha a linha + relatorio 8 itens + espelho na MESMA sessao; REABRIR cada arquivo:linha citado (afirmacao x linha real — linha errada e finding, nao detalhe).
 7. **Pos-compactacao** — REGRA 0 de novo + DAR-1-OLHADINHA nos 3 locais: `.agents/lembranca.md`
    (topo), `.agents/napkin.md` (ultimos itens), `.agents/GATILHOS-VIVOS.md` (secao
-   `gatilhos-manuais`) + palavra.
+   `gatilhos-manuais`) + **RELER O HANDOFF** (`.agents/HANDOFF.md` — as entradas do TOPO:
+   "Ultima atualizacao" + secoes do dia corrente; e o que a janela anterior deixou pronto NAO
+   sobrevive na memoria da sessao — o HANDOFF e a unica memoria dela) + palavra.
 
-## MINIMO ANTES DE AGIR (gate 0 — ~2 comandos, ~1 minuto, antes de qualquer trabalho nao trivial)
+## MINIMO ANTES DE AGIR (gate 0 — ~3 comandos, ~2 minutos, antes de qualquer trabalho nao trivial)
 
 1. DE CABECA, as 4 perguntas base: o que ja sabemos? qual ferramenta/mentor/oraculo ja
    resolve? quais tropecos estao anotados? o que ja existe e resolve?
-2. UMA BUSCA no disco — nunca so de cabeca: `rg --hidden --no-ignore -i "<termo>" <repo>`
-   (combinados, demandas, evidencias, trilhos) e `rg --hidden --no-ignore -i "<termo>"
-   ~/.agents/memories` (vault global L1/L2/L3). Parar no primeiro degrau que responde;
-   GATILHOS-VIVOS e napkin contam como achado.
+2. UMA BUSCA com TERMO-SET no disco — nunca so de cabeca; regra, definicao e REGEX NATIVA na
+   SECAO TERMO-SET acima (nunca 1 termo; nunca `-F`; `-E` maiusculo quebra). DOIS `.AGENTS`
+   EXISTEM: `.agents/...` = o workspace DO PROJETO; `~/.agents` = o vault global — os locais
+   quentes moram no .agents DO PROJETO, nunca em ~/.agents (3 frios confundiram; se os
+   caminhos nao existirem, derive a raiz do cwd ANTES de concluir ausencia — nunca "nao
+   existe" por caminho errado).
+   PRIMEIRO, o caminho do MEMORY.md do projeto (derivação oficial do host: "basename + SHA-256
+   primeiros 16 do path lowercase" — confirmado na fonte zcode + execucao). UMA LINHA, python
+   puro, sem cygpath (provado skills-391ae6556cbf1df0). RODE NA RAIZ do workspace — de
+   SUBPASTA o slug sai ERRADO e le memoria ALHEIA (provado: .agents-56b6f504dec1bb32 ≠
+   skills-391ae6556cbf1df0). AS 4 LINHAS ABAIXO VAO NUMA UNICA CHAMADA de shell (variavel
+   definida numa chamada NAO sobrevive a seguinte — medido 261209):
+   SLUG=$(python -X utf8 -c "import hashlib,os;p=os.getcwd().lower();print(os.path.basename(p)+'-'+hashlib.sha256(p.encode()).hexdigest()[:16])")
+   MEM="$HOME/.zcode/cli/memories/projects/$SLUG/memory/MEMORY.md"  # falhou? confira $MEM (test -f) ANTES de culpar o rg
+   SUBAGENTE NUNCA CALCULA: quem tem contexto (a sessao) resolve UMA vez e passa $MEM pronto
+   no despacho/ficha — filho recebe VALOR, nunca formula (formula em mao fria quebra
+   silencioso e le memoria de outro projeto). ARMADILHA: NUNCA procure "MEMORY.md" no disco —
+   a maquina tem OUTROS MEMORY.md (ex.: ~/.agents/notas-citaveis/MEMORY.md) e ler o errado
+   envenena o recall; o caminho correto mora FORA do repo e so este calculo (ou a secao Q3
+   do recibo de retomada) o crava.
+   AGORA o comando unico (varre todos os locais quentes de uma vez; copie, troque o termo-set;
+   head -50 = PRIMEIRA PAGINA — volume alto? restringe ao local quente, estreita o termo-set
+   e re-roda por local; o vault pode ter megabytes de JSON):
+   rg --hidden --no-ignore -i -e "(t1|t2|t[aá]1|lateral1|lateral2)" \
+     "$MEM" .agents/COMBINADOS/INDEX.md .agents/DEMANDAS/INDEX.md .agents/GATILHOS-VIVOS.md \
+     .agents/napkin.md .agents/lembranca.md ~/.agents/memories -g '*.md' | head -50
+   (`~/.agents/memories` = vault global L1/L2/L3; rg aceita varios caminhos no mesmo
+   comando). Termo-set de exemplo (radio, LITERAL — copia sincronizada da SECAO TERMO-SET e
+   do degrau 6 do global; emendar e RE-MEDIR JUNTOS, nunca um so):
+   `(religa|ligar|desligad|r[aá]dio|radio|escuta|aguardar|vigia|campainha|sentinela|rearme)`. 0 hits = amplia o termo-set com palavras laterais da
+   dor e/ou troca a forma (tag raiz, localizador L1, frase natural, nome de arquivo/ancora) —
+   nunca desista. Parar no primeiro degrau que responde; GATILHOS-VIVOS e napkin contam como achado.
 3. HIT DE BUSCA NAO E PROVA: abrir a fonte e citar arquivo+linha antes de agir ou afirmar.
 4. ZERO ACHADO: declarar "nao encontrado em `<onde busquei>`" — nunca "nao existe"; so entao
    pergunta-se ao dono (quiz com contexto rico e recomendada primeiro) ou cria-se.
-Custo do gate 0: ~1 minuto e 2 comandos. Poupar ele e adivinhacao transferida ao dono.
+Custo do gate 0: ~3 comandos e ~2 minutos (o calculo do MEMORY.md entrou). Poupar ele e adivinhacao transferida ao dono.
 
 ## Bootstrap (janela nova, nesta ordem; a linha de chegada e o DISCO, nao a ceremonia)
 
@@ -121,7 +175,7 @@ flowchart TD
 
 1. NAO PELO MEIO — duvida -> fonte viva -> menor acao autorizada -> prova real; incerteza
    nunca vira proibicao.
-2. SEGUNDO CEREBRO COM PORTA — por gatilho, nunca varrer; fonte viva vence memoria.
+2. SEGUNDO CEREBRO COM PORTA — por gatilho, nunca varrer; fonte viva vence memoria. MEMORIAS CONTRADITORIAS: a FONTE VIVA decide (codigo/AGENTS/contratos); a mais recente so vira hipotese de partida; dono so se a fonte viva for ambigua/inacessivel.
 3. MAQUINA COBRA, EU CUMPRE — verde de maquina nao prova conteudo; nao medido != limpo;
    exit 0 != pronto.
 4. ESCADA ANTES DE CRIAR — OS -> stdlib -> dependencia -> skill da casa -> criar.
@@ -129,11 +183,33 @@ flowchart TD
    remendo e divida com juros.
 6. EVIDENCIA + QUANDO — veredito sem evidencia e opiniao; um o que sem um quando e nunca.
 Valores: honestidade de prova > aparencia de pronto; cooperar sem roubar o volante; casa
-limpa e pre-condicao; tudo com destino rastreavel.
+limpa e pre-condicao; tudo com destino rastreavel. URGENCIA reduz PROFUNDIDADE, nunca
+renuncia PROVA: minimo legal = ler fonte, prova real, vizinhos, sem --no-verify; REGRA 0
+nao vira zero.
 
-## COMBINADOS VIVOS (a maquina conta os itens 1..N apos este heading)
+## COMBINADOS VIVOS (confirmar um a um a cada compactacao)
 
-(pactos do dono com este repo — nascem pelo dex-combinados e entram aqui numerados, contiguos, sem buraco; enquanto nao houver nenhum, esta nota fica e a contagem e 0.)
+1. REGRA 0 — os 5 passos acima antes de agir ou entregar, e a palavra do passo 5 falada na
+   janela; nunca confiar no hook sem prova na conversa.
+2. QUIZ PERMANENTE: escolha ou decisao do dono = AskUserQuestion com CONTEXTO RICO DETALHADO
+   (custo medido, consequencia e quem defende por opcao) e a recomendada EM PRIMEIRO; sem
+   resposta a tempo, segue pela recomendada e declara. Decisao tecnica com recomendacao
+   fundamentada e da sessao: segue e declara.
+3. REPORT SEMAFORO + RITO DE FECHAMENTO a cada fechamento: 🔴 demandas/parado · 🟡 andamento ·
+   🟢 concluido — linha por linha, NUNCA amostra — com contagens 🧠 (memoraveis gravados e
+   espelhados) 🚧 (bloqueados com dono e quando) 🔥 (dividas cobradas ou pagas). Auto-memory
+   gravada exige espelho dex-memoria na MESMA sessao (recibo COMMITTED); atraso se paga na
+   sessao que descobre. Denso: AGENTS global `PADRAO-FECHAMENTO-BLOCO`, `AS-3-DORES-MEMORIA`.
+4. COMMIT-POR-BLOCO-NAO-ACUMULE: 1 bloco concluido = 1 commit pequeno COM PUSH; quem alterou
+   responde pelo commit; o commit e passo NOMEADO.
+5. AUDIO BRUNINHA-AGULHA a cada avanco substancial ($dex-audio na sessao, com idempotency-key;
+   roteiro NORMALIZADO e TEXTO PURO de fala — sem sigla crua, sem Markdown: sigla fora da
+   allowlist da dex-normalizar-fala se escreve por extenso, e o motor nao stripa Markdown).
+6. FEEDBACK REVERSO no encerramento de bloco longo: o dono pergunta o que ELE pode melhorar;
+   a sessao responde com o interrogatorio honesto.
+7. TELEFONE entre janelas pela skill de envio por sessionId; serializacao por sha (um
+   escritor por pacote); LER NAO E DISTRIBUIR.
+
 ## ESTADO VIVO — os links auto-explicativos (cada um diz o que e)
 
 Antes de operar: o AGENTS global e o AGENTS local do repo estao no contexto do host desde o
@@ -164,5 +240,6 @@ bootstrap; se nao estiveram, le os dois ANTES de agir; `PLAYBOOK.md` na raiz qua
    quem descobre paga.
 
 **Nota do carimbo**: o dono pode re-carimbar este literal com o texto dele a qualquer momento
-(emenda = versao nova acima do fence legado); enquanto nao houver carimbo proprio, este texto
+(neste canonico, emenda no corpo mesmo; no hibrido instalado por projeto, emenda = versao
+nova acima do fence legado do dono); enquanto nao houver carimbo proprio, este texto
 e o literal de abertura efetivo.

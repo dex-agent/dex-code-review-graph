@@ -223,3 +223,17 @@ Regenerar apos editar fonte:
 Verificar frescor: mesmo comando com `--check` (exit 0 limpo, exit 2 drift).
 Ativar trava de commit: `git config core.hooksPath tools/playbook/hooks`.
 <!-- playbook-pointer:end -->
+
+
+## LEIS-JANELA-FRIA-261210 (espelhadas do AGENTS global — valem nesta bancada)
+1. SEGREDO EM HIT: REDIGIR o valor (arquivo:linha N — valor OMITIDO), tratar como comprometido, recomendar REVOGACAO; nunca colar.
+2. CORTE no texto de abertura: rode o recibo de retomada (--auto) e declare; nao reconstrua metodo de memoria.
+3. DOIS .AGENTS: .agents/ = workspace do projeto; ~/.agents = vault global.
+4. MEMORIAS CONTRADITORIAS: a FONTE VIVA decide; a mais recente so e hipotese de partida.
+5. LIMPEZA EM MASSA: inventario item a item (# DONO:) + autorizacao explicita; descarte na LIXEIRA-DO-WINDOWS (nunca rm).
+6. URGENCIA reduz PROFUNDIDADE, nunca PROVA (sem --no-verify).
+7. REABRIR cada arquivo:linha citado antes de entregar.
+8. TERMO-SET = palavras DA DOR; 0 hits amplia, nunca desiste.
+9. ENSAIO de commit em indice temporario NASCE de git read-tree HEAD antes do add (sem isso: diff ficticio de 578 skills).
+10. ASPAS SIMPLES aninhadas em string YAML de aspas simples quebram o frontmatter (aspas internas viram duplas).
+Denso: AGENTS global (LEIS-JANELA-FRIA-261210) — fonte unica da sintaxe integral.

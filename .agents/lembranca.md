@@ -123,3 +123,41 @@
 - tamanho-citado-sai-de-uma-medicao-em-bytes-com-unidade -> [tamanho-citado-sai-de-uma-medicao-em-bytes-com-unidade](memorias/tamanho-citado-sai-de-uma-medicao-em-bytes-com-unid-d90234c2269a.md) [[memorias/tamanho-citado-sai-de-uma-medicao-em-bytes-com-unid-d90234c2269a|tamanho-citado-sai-de-uma-medicao-em-bytes-com-unidade]] #auto-memory/feedback ^tamanho-citado-sai-de-uma-medicao-em-bytes-com-unid-d90234c2269a
 
 - crg-path-dex4-sync-troca-e-prova -> [crg-path-dex4-sync-troca-e-prova](memorias/crg-path-dex4-sync-troca-e-prova-7504a50533f2.md) [[memorias/crg-path-dex4-sync-troca-e-prova-7504a50533f2|crg-path-dex4-sync-troca-e-prova]] #auto-memory/project ^crg-path-dex4-sync-troca-e-prova-7504a50533f2
+
+- auditoria-toolsbook-cooperadores-20261124 -> [auditoria-toolsbook-cooperadores-20261124](memorias/auditoria-toolsbook-cooperadores-20261124-ced7598daeb5.md) [[memorias/auditoria-toolsbook-cooperadores-20261124-ced7598daeb5|auditoria-toolsbook-cooperadores-20261124]] #auto-memory/project ^auditoria-toolsbook-cooperadores-20261124-ced7598daeb5
+
+- crg-bootstrap-retomada-divergencia-playbook-20261208 -> [crg-bootstrap-retomada-divergencia-playbook-20261208](memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-e10cef0c2759.md) [[memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-e10cef0c2759|crg-bootstrap-retomada-divergencia-playbook-20261208]] #auto-memory/project ^crg-bootstrap-retomada-divergencia-playbook-2026120-e10cef0c2759
+
+- crg-issue-0011-identity-js-update-resolvido -> [crg-issue-0011-identity-js-update-resolvido](memorias/crg-issue-0011-identity-js-update-resolvido-1092b4f7a03f.md) [[memorias/crg-issue-0011-identity-js-update-resolvido-1092b4f7a03f|crg-issue-0011-identity-js-update-resolvido]] #auto-memory/project ^crg-issue-0011-identity-js-update-resolvido-1092b4f7a03f
+
+- dex-ppirtv-0060-cura-porteira-pendente-commit -> [dex-ppirtv-0060-cura-porteira-pendente-commit](memorias/dex-ppirtv-0060-cura-porteira-pendente-commit-569c61c3fbf7.md) [[memorias/dex-ppirtv-0060-cura-porteira-pendente-commit-569c61c3fbf7|dex-ppirtv-0060-cura-porteira-pendente-commit]] #auto-memory/project ^dex-ppirtv-0060-cura-porteira-pendente-commit-569c61c3fbf7
+
+- fechamento-plaquinhas-e-garimpo-vivo-20261124 -> [fechamento-plaquinhas-e-garimpo-vivo-20261124](memorias/fechamento-plaquinhas-e-garimpo-vivo-20261124-a1d17dde845c.md) [[memorias/fechamento-plaquinhas-e-garimpo-vivo-20261124-a1d17dde845c|fechamento-plaquinhas-e-garimpo-vivo-20261124]] #auto-memory/project ^fechamento-plaquinhas-e-garimpo-vivo-20261124-a1d17dde845c
+
+- receipt-testemunha-formas-por-branch-porteira-vs-verificador -> [receipt-testemunha-formas-por-branch-porteira-vs-verificador](memorias/receipt-testemunha-formas-por-branch-porteira-vs-ve-c5b3934e4643.md) [[memorias/receipt-testemunha-formas-por-branch-porteira-vs-ve-c5b3934e4643|receipt-testemunha-formas-por-branch-porteira-vs-verificador]] #auto-memory/reference ^receipt-testemunha-formas-por-branch-porteira-vs-ve-c5b3934e4643
+
+- registry-telefone-sessao-consulta-por-porta -> [registry-telefone-sessao-consulta-por-porta](memorias/registry-telefone-sessao-consulta-por-porta-8fba480c9583.md) [[memorias/registry-telefone-sessao-consulta-por-porta-8fba480c9583|registry-telefone-sessao-consulta-por-porta]] #auto-memory/reference ^registry-telefone-sessao-consulta-por-porta-8fba480c9583
+
+- artefato-em-temp-exige-destino-duravel-no-mesmo-bloco -> [artefato-em-temp-exige-destino-duravel-no-mesmo-bloco](memorias/artefato-em-temp-exige-destino-duravel-no-mesmo-blo-7f2e898a199c.md) [[memorias/artefato-em-temp-exige-destino-duravel-no-mesmo-blo-7f2e898a199c|artefato-em-temp-exige-destino-duravel-no-mesmo-bloco]] #auto-memory/feedback ^artefato-em-temp-exige-destino-duravel-no-mesmo-blo-7f2e898a199c
+
+- crg-path-dex4-sync-troca-e-prova -> [crg-path-dex4-sync-troca-e-prova](memorias/crg-path-dex4-sync-troca-e-prova-6b6349729742.md) [[memorias/crg-path-dex4-sync-troca-e-prova-6b6349729742|crg-path-dex4-sync-troca-e-prova]] #auto-memory/project ^crg-path-dex4-sync-troca-e-prova-6b6349729742
+
+- crg-pr6-effect-fn-revisao-20261123 -> [crg-pr6-effect-fn-revisao-20261123](memorias/crg-pr6-effect-fn-revisao-20261123-3178f181fbd1.md) [[memorias/crg-pr6-effect-fn-revisao-20261123-3178f181fbd1|crg-pr6-effect-fn-revisao-20261123]] #auto-memory/project ^crg-pr6-effect-fn-revisao-20261123-3178f181fbd1
+
+- dado-herdado-de-resumo-e-hipotese-reexecutar -> [dado-herdado-de-resumo-e-hipotese-reexecutar](memorias/dado-herdado-de-resumo-e-hipotese-reexecutar-297731abd442.md) [[memorias/dado-herdado-de-resumo-e-hipotese-reexecutar-297731abd442|dado-herdado-de-resumo-e-hipotese-reexecutar]] #auto-memory/feedback ^dado-herdado-de-resumo-e-hipotese-reexecutar-297731abd442
+
+- identidade-git-dex-agent-rewrite-20261121 -> [identidade-git-dex-agent-rewrite-20261121](memorias/identidade-git-dex-agent-rewrite-20261121-c70d67a857bc.md) [[memorias/identidade-git-dex-agent-rewrite-20261121-c70d67a857bc|identidade-git-dex-agent-rewrite-20261121]] #auto-memory/project ^identidade-git-dex-agent-rewrite-20261121-c70d67a857bc
+
+- receipt-testemunha-formas-por-branch-porteira-vs-verificador -> [receipt-testemunha-formas-por-branch-porteira-vs-verificador](memorias/receipt-testemunha-formas-por-branch-porteira-vs-ve-42f2e545ccc6.md) [[memorias/receipt-testemunha-formas-por-branch-porteira-vs-ve-42f2e545ccc6|receipt-testemunha-formas-por-branch-porteira-vs-verificador]] #auto-memory/reference ^receipt-testemunha-formas-por-branch-porteira-vs-ve-42f2e545ccc6
+
+- crg-bootstrap-retomada-divergencia-playbook-20261208 -> [crg-bootstrap-retomada-divergencia-playbook-20261208](memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-6cffa17ee5af.md) [[memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-6cffa17ee5af|crg-bootstrap-retomada-divergencia-playbook-20261208]] #auto-memory/project ^crg-bootstrap-retomada-divergencia-playbook-2026120-6cffa17ee5af
+
+- dex-audio-motor-contrato-novo-20261121 -> [dex-audio-motor-contrato-novo-20261121](memorias/dex-audio-motor-contrato-novo-20261121-6b2c170304af.md) [[memorias/dex-audio-motor-contrato-novo-20261121-6b2c170304af|dex-audio-motor-contrato-novo-20261121]] #auto-memory/reference ^dex-audio-motor-contrato-novo-20261121-6b2c170304af
+
+- briefing-manha-relatorio-e-fila-demandas-20261209 -> [briefing-manha-relatorio-e-fila-demandas-20261209](memorias/briefing-manha-relatorio-e-fila-demandas-20261209-98fbcd293fdf.md) [[memorias/briefing-manha-relatorio-e-fila-demandas-20261209-98fbcd293fdf|briefing-manha-relatorio-e-fila-demandas-20261209]] #auto-memory/project ^briefing-manha-relatorio-e-fila-demandas-20261209-98fbcd293fdf
+
+- crg-bootstrap-retomada-divergencia-playbook-20261208 -> [crg-bootstrap-retomada-divergencia-playbook-20261208](memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-763baeb7c498.md) [[memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-763baeb7c498|crg-bootstrap-retomada-divergencia-playbook-20261208]] #auto-memory/project ^crg-bootstrap-retomada-divergencia-playbook-2026120-763baeb7c498
+
+- dex-audio-motor-contrato-novo-20261121 -> [dex-audio-motor-contrato-novo-20261121](memorias/dex-audio-motor-contrato-novo-20261121-4f7b42a05417.md) [[memorias/dex-audio-motor-contrato-novo-20261121-4f7b42a05417|dex-audio-motor-contrato-novo-20261121]] #auto-memory/reference ^dex-audio-motor-contrato-novo-20261121-4f7b42a05417
+
+- dex-audio-motor-contrato-novo-20261121 -> [dex-audio-motor-contrato-novo-20261121](memorias/dex-audio-motor-contrato-novo-20261121-b23b8a2d8053.md) [[memorias/dex-audio-motor-contrato-novo-20261121-b23b8a2d8053|dex-audio-motor-contrato-novo-20261121]] #auto-memory/reference ^dex-audio-motor-contrato-novo-20261121-b23b8a2d8053
