@@ -100,9 +100,10 @@ flowchart TD
    existe" por caminho errado).
    PRIMEIRO, o caminho do MEMORY.md do projeto (derivação oficial do host: "basename + SHA-256
    primeiros 16 do path lowercase" — confirmado na fonte zcode + execucao). UMA LINHA, python
-   puro, sem cygpath (provado skills-391ae6556cbf1df0). RODE NA RAIZ do workspace — de
-   SUBPASTA o slug sai ERRADO e le memoria ALHEIA (provado: .agents-56b6f504dec1bb32 ≠
-   skills-391ae6556cbf1df0). AS 4 LINHAS ABAIXO VAO NUMA UNICA CHAMADA de shell (variavel
+   puro, sem cygpath (provado ao vivo nesta bancada; o slug DESTE repo sai do comando abaixo,
+   nao de exemplo copiado). RODE NA RAIZ do workspace — de
+   SUBPASTA o slug sai ERRADO e le memoria ALHEIA (provado: slug de subpasta difere do slug da
+   raiz). AS 4 LINHAS ABAIXO VAO NUMA UNICA CHAMADA de shell (variavel
    definida numa chamada NAO sobrevive a seguinte — medido 261209):
    SLUG=$(python -X utf8 -c "import hashlib,os;p=os.getcwd().lower();print(os.path.basename(p)+'-'+hashlib.sha256(p.encode()).hexdigest()[:16])")
    MEM="$HOME/.zcode/cli/memories/projects/$SLUG/memory/MEMORY.md"  # falhou? confira $MEM (test -f) ANTES de culpar o rg
@@ -207,8 +208,11 @@ nao vira zero.
    allowlist da dex-normalizar-fala se escreve por extenso, e o motor nao stripa Markdown).
 6. FEEDBACK REVERSO no encerramento de bloco longo: o dono pergunta o que ELE pode melhorar;
    a sessao responde com o interrogatorio honesto.
-7. TELEFONE entre janelas pela skill de envio por sessionId; serializacao por sha (um
-   escritor por pacote); LER NAO E DISTRIBUIR.
+7. TELEFONE entre janelas pela skill CANONICA de envio por sessionId; o envio se AUTO-IDENTIFICA
+   (1a linha `ZCODE-REQUEST-ID:` + 2a linha `de: <repo-origem> · <sessionId-origem>` — a ligacao
+   pode ser retornada); CHAMADA NAO ATENDEU (sem consumo, janela dormindo) → `OpenSession` ACORDA
+   a sessao, reenvie a MESMA chave; serializacao por sha (um escritor por pacote); LER NAO E
+   DISTRIBUIR.
 
 ## ESTADO VIVO — os links auto-explicativos (cada um diz o que e)
 
@@ -243,3 +247,4 @@ bootstrap; se nao estiveram, le os dois ANTES de agir; `PLAYBOOK.md` na raiz qua
 (neste canonico, emenda no corpo mesmo; no hibrido instalado por projeto, emenda = versao
 nova acima do fence legado do dono); enquanto nao houver carimbo proprio, este texto
 e o literal de abertura efetivo.
+7. SCHEMA ANTES DE CRIAR — arquivo governado por schema (issue do tracker, trilho SPT, recibo, ficha): ler o .schm.md da skill dona e usar a ferramenta canônica ANTES de criar; nunca copiar a forma de um exemplo à mão (exemplo é pista; schema é a fonte — medido: 4 issues reescritas por não ler o schema; "pra explicar/criar, tu precisa entender").
