@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.5.0+dex.1] - 2026-12-10
+
+### Added
+
+- SINAPSE: community summaries semanticos + local/global search (branch graphrag-spg
+  mergeada na main por ordem do dono; GREEN 8/8 na suite, prova real 4965 nos,
+  contraprova na main identica — zero regressao). Implementado em
+  code_review_graph/community_summaries.py com suite tests/test_community_summaries.py.
+
 ## [Unreleased]
 
 ### Fixed
@@ -181,7 +190,7 @@
 - A call that could mean several functions now stores them in sorted order, so
   the same code gives the same graph whatever order its files are read in.
 
-## [2.4.0+dex.4] - 2026-11-23
+## [2.5.0+dex.1] - 2026-11-23
 
 Indexing: TypeScript functions created with `Effect.fn` are indexed, with the
 calls in their body attributed to them: `Effect.fn(body)`,

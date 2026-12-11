@@ -161,3 +161,21 @@
 - dex-audio-motor-contrato-novo-20261121 -> [dex-audio-motor-contrato-novo-20261121](memorias/dex-audio-motor-contrato-novo-20261121-4f7b42a05417.md) [[memorias/dex-audio-motor-contrato-novo-20261121-4f7b42a05417|dex-audio-motor-contrato-novo-20261121]] #auto-memory/reference ^dex-audio-motor-contrato-novo-20261121-4f7b42a05417
 
 - dex-audio-motor-contrato-novo-20261121 -> [dex-audio-motor-contrato-novo-20261121](memorias/dex-audio-motor-contrato-novo-20261121-b23b8a2d8053.md) [[memorias/dex-audio-motor-contrato-novo-20261121-b23b8a2d8053|dex-audio-motor-contrato-novo-20261121]] #auto-memory/reference ^dex-audio-motor-contrato-novo-20261121-b23b8a2d8053
+
+- briefing-manha-relatorio-e-fila-demandas-20261209 -> [briefing-manha-relatorio-e-fila-demandas-20261209](memorias/briefing-manha-relatorio-e-fila-demandas-20261209-bc8954ee4b07.md) [[memorias/briefing-manha-relatorio-e-fila-demandas-20261209-bc8954ee4b07|briefing-manha-relatorio-e-fila-demandas-20261209]] #auto-memory/project ^briefing-manha-relatorio-e-fila-demandas-20261209-bc8954ee4b07
+
+- crg-bootstrap-retomada-divergencia-playbook-20261208 -> [crg-bootstrap-retomada-divergencia-playbook-20261208](memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-4e6cad96e3bf.md) [[memorias/crg-bootstrap-retomada-divergencia-playbook-2026120-4e6cad96e3bf|crg-bootstrap-retomada-divergencia-playbook-20261208]] #auto-memory/project ^crg-bootstrap-retomada-divergencia-playbook-2026120-4e6cad96e3bf
+
+- dex-audio-motor-contrato-novo-20261121 -> [dex-audio-motor-contrato-novo-20261121](memorias/dex-audio-motor-contrato-novo-20261121-981f13cd0954.md) [[memorias/dex-audio-motor-contrato-novo-20261121-981f13cd0954|dex-audio-motor-contrato-novo-20261121]] #auto-memory/reference ^dex-audio-motor-contrato-novo-20261121-981f13cd0954
+
+- dex-ppirtv-0059-dependencias-desenho-20261209 -> [dex-ppirtv-0059-dependencias-desenho-20261209](memorias/dex-ppirtv-0059-dependencias-desenho-20261209-587c919039bd.md) [[memorias/dex-ppirtv-0059-dependencias-desenho-20261209-587c919039bd|dex-ppirtv-0059-dependencias-desenho-20261209]] #auto-memory/project ^dex-ppirtv-0059-dependencias-desenho-20261209-587c919039bd
+
+- metodo-iniciar-especificar-identificar-20261209 -> [metodo-iniciar-especificar-identificar-20261209](memorias/metodo-iniciar-especificar-identificar-20261209-d6d06b75dae7.md) [[memorias/metodo-iniciar-especificar-identificar-20261209-d6d06b75dae7|metodo-iniciar-especificar-identificar-20261209]] #auto-memory/project ^metodo-iniciar-especificar-identificar-20261209-d6d06b75dae7
+
+- onda3-auditoria-crg-20261210 -> [onda3-auditoria-crg-20261210](memorias/onda3-auditoria-crg-20261210-af3e576c5f6f.md) [[memorias/onda3-auditoria-crg-20261210-af3e576c5f6f|onda3-auditoria-crg-20261210]] #auto-memory/project ^onda3-auditoria-crg-20261210-af3e576c5f6f
+
+- receipt-testemunha-formas-por-branch-porteira-vs-verificador -> [receipt-testemunha-formas-por-branch-porteira-vs-verificador](memorias/receipt-testemunha-formas-por-branch-porteira-vs-ve-786c58d63949.md) [[memorias/receipt-testemunha-formas-por-branch-porteira-vs-ve-786c58d63949|receipt-testemunha-formas-por-branch-porteira-vs-verificador]] #auto-memory/reference ^receipt-testemunha-formas-por-branch-porteira-vs-ve-786c58d63949
+
+- sinapse-poc-graphrag-crg-20261210 -> [sinapse-poc-graphrag-crg-20261210](memorias/sinapse-poc-graphrag-crg-20261210-3c7b3618d1da.md) [[memorias/sinapse-poc-graphrag-crg-20261210-3c7b3618d1da|sinapse-poc-graphrag-crg-20261210]] #auto-memory/project ^sinapse-poc-graphrag-crg-20261210-3c7b3618d1da
+
+- trilho-temp-fora-do-repo-fechado-stale-20261209 -> [trilho-temp-fora-do-repo-fechado-stale-20261209](memorias/trilho-temp-fora-do-repo-fechado-stale-20261209-4e9d0f76c506.md) [[memorias/trilho-temp-fora-do-repo-fechado-stale-20261209-4e9d0f76c506|trilho-temp-fora-do-repo-fechado-stale-20261209]] #auto-memory/project ^trilho-temp-fora-do-repo-fechado-stale-20261209-4e9d0f76c506

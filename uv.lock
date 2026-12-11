@@ -452,7 +452,7 @@ wheels = [
 
 [[package]]
 name = "code-review-graph"
-version = "2.4.0+dex.4"
+version = "2.5.0+dex.1"
 source = { editable = "." }
 dependencies = [
     { name = "anyio" },
