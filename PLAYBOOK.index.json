@@ -2,7 +2,7 @@
   "schema": "project.playbook.index.v1",
   "generated_by": "tools/playbook/generate-playbook.py",
   "authority": "derived_projection",
-  "repo_name": "code-review-graph",
+  "repo_name": "crg-js-ctor",
   "sources_revision": "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4",
   "sent_revision": "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4",
   "rules": [

@@ -1939,6 +1939,27 @@ _TEMPORAL_METHOD_ANNOTATIONS = frozenset({
 # Kafka consumer annotations (annotation-based pattern)
 _KAFKA_LISTENER_ANNOTATIONS = frozenset({"KafkaListener", "KafkaHandler"})
 
+# Classes the JavaScript runtime, a browser or Node.js provides. ``new Map()``
+# in a file that neither imports nor declares ``Map`` means the runtime's, so it
+# must not be matched by name to a class of the repository.
+_JS_BUILTIN_CONSTRUCTORS = frozenset({
+    "AggregateError", "Array", "ArrayBuffer", "BigInt64Array", "BigUint64Array",
+    "Boolean", "DataView", "Date", "Error", "EvalError", "FinalizationRegistry",
+    "Float32Array", "Float64Array", "Function", "Int16Array", "Int32Array",
+    "Int8Array", "Map", "Number", "Object", "Promise", "Proxy", "RangeError",
+    "ReferenceError", "RegExp", "Set", "SharedArrayBuffer", "String",
+    "SyntaxError", "TypeError", "URIError", "Uint16Array", "Uint32Array",
+    "Uint8Array", "Uint8ClampedArray", "WeakMap", "WeakRef", "WeakSet",
+    "AbortController", "Audio", "Blob", "BroadcastChannel", "Buffer",
+    "CustomEvent", "DOMException", "DOMParser", "Event", "EventSource",
+    "EventTarget", "File", "FileReader", "FormData", "Headers", "Image",
+    "IntersectionObserver", "KeyboardEvent", "MessageChannel", "MessageEvent",
+    "MouseEvent", "MutationObserver", "Notification", "PerformanceObserver",
+    "ReadableStream", "Request", "ResizeObserver", "Response", "TextDecoder",
+    "TextEncoder", "TransformStream", "URL", "URLSearchParams", "WebSocket",
+    "Worker", "WritableStream", "XMLHttpRequest",
+})
+
 # Kafka consumer field types (reactive / imperative)
 _KAFKA_CONSUMER_TYPES = frozenset({
     "KafkaReceiver",
@@ -1965,6 +1986,10 @@ _JAVA_PACKAGE_KEY = "__crg_java_package__"
 _JAVA_WILDCARD_KEY = "__crg_java_wildcard__"
 _SPRING_REQUEST_PREFIX_KEY = "__crg_spring_request_prefix__:"
 _JS_IMPORT_ORIGINAL_PREFIX_KEY = "__crg_js_import_original__:"
+# Marks a JS/TS local name bound to a whole module (``import * as ns`` or
+# ``const ns = require(...)``), not to one of its exports. Only such a name
+# makes ``new ns.X()`` mean the module's own ``X``.
+_JS_NAMESPACE_IMPORT_KEY = "__crg_js_namespace_import__:"
 # Marks a Python local name bound to a MODULE rather than to a symbol inside
 # one (``from . import cli``). The value is that module's file; a reference to
 # the name belongs to the file node, not to ``<file>::<name>``.
@@ -17404,6 +17429,24 @@ class CodeParser:
         if language != "python" and _is_in_static_dead_guard(child):
             return True
 
+        if child.type == "new_expression" and language in ("javascript", "typescript", "tsx"):
+            target = self._resolve_js_constructor_target(
+                child, file_path, language, import_map or {}, defined_names or set(),
+                enclosing_class,
+            )
+            if target:
+                edges.append(EdgeInfo(
+                    kind="CALLS",
+                    source=(
+                        self._qualify(enclosing_func, file_path, enclosing_class)
+                        if enclosing_func else file_path
+                    ),
+                    target=target,
+                    file_path=file_path,
+                    line=child.start_point[0] + 1,
+                ))
+            return False
+
         call_name = self._get_call_name(child, language, source)
 
         # For member expressions like describe.only / it.skip / test.each,
@@ -17783,6 +17826,279 @@ class CodeParser:
         } and any(
             cls._js_pattern_binds(child, name) for child in pattern.named_children
         )
+
+    @classmethod
+    def _js_local_shadows_identifier(
+        cls, node, name: str, include_declarations: bool = True,
+    ) -> bool:
+        """Whether an enclosing local binding hides the file-level *name*.
+
+        Covers parameters of every enclosing function (including the
+        single-parameter arrow form, whose tree-sitter field is ``parameter``
+        rather than ``parameters``), ``catch`` bindings, ``for`` bindings
+        (``for (const x of/in ...)`` and ``for (let x = ...)``) and
+        ``switch`` case declarations, plus block-level declarations between
+        *node* and the file root. A binding in any enclosing scope shadows
+        the import for this construction, and the edge stays unresolved
+        rather than false. Sibling scopes never count.
+
+        With ``include_declarations=False`` only parameters, ``catch`` and
+        ``for`` bindings count: a local ``class``/``function`` of the same
+        name is then the resolution TARGET of ``new name()``, not a shadow —
+        a local ``const``/``let``/``var`` still shadows, because a variable
+        is never a CALLS target yet hides the imported name.
+        """
+        wanted = name.encode("utf-8")
+
+        def _var_decl_binds(declaration) -> bool:
+            if declaration.type not in ("lexical_declaration", "variable_declaration"):
+                return False
+            for declarator in declaration.named_children:
+                if declarator.type == "variable_declarator" and cls._js_pattern_binds(
+                    declarator.child_by_field_name("name"), wanted,
+                ):
+                    return True
+            return False
+
+        def _decl_children_binds(children) -> bool:
+            for child in children:
+                if _var_decl_binds(child):
+                    return True
+                if include_declarations and child.type in (
+                    "class_declaration", "function_declaration",
+                ):
+                    ident = next(
+                        (
+                            n for n in child.named_children
+                            if n.type in ("identifier", "type_identifier")
+                        ),
+                        None,
+                    )
+                    if ident is not None and ident.text == wanted:
+                        return True
+            return False
+
+        scope = node.parent
+        while scope is not None:
+            if scope.type in (
+                "function_declaration", "function_expression", "arrow_function",
+                "generator_function_declaration", "generator_function",
+                "method_definition", "function_signature",
+            ):
+                for field in ("parameters", "parameter"):
+                    if cls._js_pattern_binds(scope.child_by_field_name(field), wanted):
+                        return True
+            elif scope.type == "catch_clause":
+                for child in scope.named_children:
+                    if child.type != "statement_block" and cls._js_pattern_binds(child, wanted):
+                        return True
+            elif scope.type in ("for_in_statement", "for_of_statement"):
+                if cls._js_pattern_binds(scope.child_by_field_name("left"), wanted):
+                    return True
+            elif scope.type == "for_statement":
+                if _var_decl_binds(scope.child_by_field_name("initializer")):
+                    return True
+            elif scope.type in ("switch_case", "switch_default"):
+                if _decl_children_binds(scope.named_children):
+                    return True
+            elif scope.type in ("statement_block", "block", "switch_body"):
+                if _decl_children_binds(scope.named_children):
+                    return True
+            scope = scope.parent
+        return False
+
+    @classmethod
+    def _js_local_declares_callable(cls, node, name: str) -> bool:
+        """Whether an enclosing block declares a local ``class``/``function`` *name*.
+
+        Such a declaration is the resolution target of ``new name()`` — it
+        must win over a same-named import, which would otherwise produce a
+        false edge to the imported class.
+        """
+        wanted = name.encode("utf-8")
+        scope = node.parent
+        while scope is not None:
+            if scope.type in ("statement_block", "block", "switch_body",
+                              "switch_case", "switch_default"):
+                for child in scope.named_children:
+                    if child.type in ("class_declaration", "function_declaration"):
+                        ident = next(
+                            (
+                                n for n in child.named_children
+                                if n.type in ("identifier", "type_identifier")
+                            ),
+                            None,
+                        )
+                        if ident is not None and ident.text == wanted:
+                            return True
+            scope = scope.parent
+        return False
+
+    def _js_type_only_import_binds(self, node, file_path: str, name: str) -> bool:
+        """Whether a top-level type-only import binds *name*.
+
+        Constructor semantics (stricter than ``_js_import_is_type_only``,
+        which is about import side-effects): ``import type X``, ``import
+        type * as ns`` and an inline ``import { type X }`` all bind a name
+        that cannot be constructed, whatever the emit settings — ``new`` on
+        such a name is a compile error.
+        """
+        root = node
+        while root.parent is not None:
+            root = root.parent
+        for child in root.children:
+            if child.type != "import_statement":
+                continue
+            statement_is_type_only = any(
+                c.type == "type" for c in child.children
+            )
+            clause = next(
+                (c for c in child.children if c.type == "import_clause"),
+                None,
+            )
+            if clause is None:
+                continue
+            for sub in clause.named_children:
+                if sub.type == "namespace_import":
+                    if not statement_is_type_only:
+                        continue
+                    ident = next(
+                        (n for n in sub.named_children if n.type == "identifier"),
+                        None,
+                    )
+                    if ident is not None and ident.text.decode(
+                        "utf-8", errors="replace",
+                    ) == name:
+                        return True
+                elif sub.type == "identifier":
+                    if (
+                        statement_is_type_only
+                        and sub.text.decode("utf-8", errors="replace") == name
+                    ):
+                        return True
+                elif sub.type == "named_imports":
+                    for spec in sub.named_children:
+                        if spec.type != "import_specifier":
+                            continue
+                        spec_type_only = statement_is_type_only or any(
+                            p.type == "type" for p in spec.children
+                        )
+                        if not spec_type_only:
+                            continue
+                        # grammar order is imported-then-alias: the LAST
+                        # identifier is the local binding (with an alias
+                        # there are two; without, the only one is both)
+                        idents = [
+                            n for n in spec.named_children if n.type == "identifier"
+                        ]
+                        local = idents[-1] if idents else None
+                        if local is not None and local.text.decode(
+                            "utf-8", errors="replace",
+                        ) == name:
+                            return True
+        return False
+
+    def _resolve_js_constructor_target(
+        self,
+        node,
+        file_path: str,
+        language: str,
+        import_map: dict[str, str],
+        defined_names: set[str],
+        enclosing_class: Optional[str] = None,
+    ) -> Optional[str]:
+        """Return the class a JS/TS ``new X()`` or ``new ns.X()`` constructs.
+
+        ``ns.X`` counts only when ``ns`` is a whole imported module of this
+        repository (``import * as ns`` or ``const ns = require(...)``) that
+        has ``X``: the bare name would also match a class of the repository
+        for ``new THREE.Scene()``, and ``import { Foo }`` binds one export, so
+        ``new Foo.Bar()`` is not the module's ``Bar``. A built-in such as
+        ``Map`` counts only when the file imports it or declares it as more
+        than a type.
+        """
+        constructor = node.child_by_field_name("constructor")
+        if constructor is None:
+            return None
+        if constructor.type == "identifier":
+            name = constructor.text.decode("utf-8", errors="replace")
+            if self._js_local_shadows_identifier(node, name, include_declarations=False):
+                return None
+            if self._js_type_only_import_binds(node, file_path, name):
+                return None
+            if self._js_local_declares_callable(node, name):
+                # a local class/function of the same name is the construction
+                # target; it wins over a same-named import
+                return self._qualify(name, file_path, enclosing_class)
+            target = self._resolve_call_target(
+                name, file_path, language, import_map, defined_names,
+            )
+            if name in _JS_BUILTIN_CONSTRUCTORS and (
+                target == name
+                or (name in defined_names and self._js_declares_only_a_type(node, name))
+            ):
+                return None
+            return target
+        if constructor.type != "member_expression":
+            return None
+        base = constructor.child_by_field_name("object")
+        member = constructor.child_by_field_name("property")
+        if base is None or base.type != "identifier" or member is None:
+            return None
+        base_name = base.text.decode("utf-8", errors="replace")
+        if self._js_local_shadows_identifier(node, base_name):
+            # A local binding (parameter, catch, declaration) of an enclosing
+            # scope hides the file-level import of the same name: unproved
+            # beats a false edge to the module.
+            return None
+        if self._js_type_only_import_binds(node, file_path, base_name):
+            return None
+        module = import_map.get(
+            f"{_JS_NAMESPACE_IMPORT_KEY}{base.text.decode('utf-8', errors='replace')}",
+        )
+        module_file = (
+            self._resolve_module_to_file(module, file_path, language) if module else None
+        )
+        if not module_file:
+            return None
+        return self._resolve_exported_symbol(
+            module_file, member.text.decode("utf-8", errors="replace"),
+        )
+
+    @staticmethod
+    def _js_declares_only_a_type(node, name: str) -> bool:
+        """Whether the file around *node* declares *name* only as a TS type.
+
+        ``type Response = ...`` and ``interface Headers {}`` put the name in
+        ``defined_names``, but a type cannot be constructed. A class, function,
+        enum or variable of the same name is a value, so it still counts.
+        """
+        root = node
+        while root.parent is not None:
+            root = root.parent
+        is_type = False
+        for child in root.children:
+            declaration = (
+                child.child_by_field_name("declaration")
+                if child.type == "export_statement" else child
+            )
+            if declaration is None:
+                continue
+            if declaration.type in ("lexical_declaration", "variable_declaration"):
+                names = [
+                    declarator.child_by_field_name("name")
+                    for declarator in declaration.named_children
+                    if declarator.type == "variable_declarator"
+                ]
+            else:
+                names = [declaration.child_by_field_name("name")]
+            if not any(n is not None and n.text.decode("utf-8", errors="replace") == name
+                       for n in names):
+                continue
+            if declaration.type not in ("interface_declaration", "type_alias_declaration"):
+                return False
+            is_type = True
+        return is_type
 
     @staticmethod
     def _get_js_member_call_name(node) -> Optional[str]:
@@ -21421,7 +21737,9 @@ class CodeParser:
             if name is None:
                 continue
             if name.type == "identifier":
-                import_map[name.text.decode("utf-8", errors="replace")] = module
+                local_name = name.text.decode("utf-8", errors="replace")
+                import_map[local_name] = module
+                import_map[f"{_JS_NAMESPACE_IMPORT_KEY}{local_name}"] = module
                 continue
             if name.type != "object_pattern":
                 continue
@@ -21641,7 +21959,9 @@ class CodeParser:
             elif child.type == "namespace_import":
                 for sub in child.children:
                     if sub.type == "identifier":
-                        import_map[sub.text.decode("utf-8", errors="replace")] = module
+                        local_name = sub.text.decode("utf-8", errors="replace")
+                        import_map[local_name] = module
+                        import_map[f"{_JS_NAMESPACE_IMPORT_KEY}{local_name}"] = module
                         break
             elif child.type == "named_imports":
                 for spec in child.children:
@@ -21839,7 +22159,7 @@ class CodeParser:
                 # Relative import — resolve from caller's directory
                 base = caller_dir / module
                 extensions = [
-                    ".ts", ".tsx", ".js", ".jsx", ".vue", ".mts", ".cts",
+                    ".ts", ".tsx", ".js", ".jsx", ".vue", ".mts", ".cts", ".cjs",
                 ]
                 # Try exact path first (might already have extension)
                 if base.is_file():
