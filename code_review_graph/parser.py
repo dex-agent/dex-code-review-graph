@@ -22159,7 +22159,7 @@ class CodeParser:
                 # Relative import — resolve from caller's directory
                 base = caller_dir / module
                 extensions = [
-                    ".ts", ".tsx", ".js", ".jsx", ".vue", ".mts", ".cts", ".cjs",
+                    ".ts", ".tsx", ".js", ".jsx", ".vue", ".mts", ".cts",
                 ]
                 # Try exact path first (might already have extension)
                 if base.is_file():
