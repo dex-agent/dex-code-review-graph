@@ -1,5 +1,5 @@
 ---
-name: "crg-js-ctor playbook"
+name: "code-review-graph playbook"
 description: "Regras de decisao e procedimentos deste projeto - projecao gerada das fontes citadas. Nao editar a mao."
 type: playbook
 generated_by: "tools/playbook/generate-playbook.py"
@@ -8,7 +8,7 @@ sources_revision: "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2b
 sent_revision: "sha256:864994ca35a9a9d1ec4b536c8178d5e7f586ca4b12751c61cabd2bcdc9aadbd4"
 do_not_edit: true
 ---
-# Playbook - crg-js-ctor
+# Playbook - code-review-graph
 
 ## Como usar este playbook
 
