@@ -193,7 +193,7 @@ def test_commonjs_dot_cjs_construction(tmp_path):
         "class Pkg {}\nmodule.exports = { Pkg };\n", encoding="utf-8",
     )
     calls = _calls(tmp_path, (
-        "const lib = require('./legacy');\n"
+        "const lib = require('./legacy.cjs');\n"
         "function a() { return new lib.Pkg(); }\n"
     ), "use.js")
     assert ("use.js::a", "legacy.cjs::Pkg") in calls
