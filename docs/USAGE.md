@@ -1,6 +1,6 @@
 # User Guide
 
-Applies to code-review-graph 2.5.0+dex.1.
+Applies to code-review-graph 2.5.0+dex.2.
 
 ## Installation
 

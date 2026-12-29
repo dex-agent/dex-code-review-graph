@@ -2,13 +2,13 @@
 
 Release highlights by version. The full changelog is in [CHANGELOG.md](../CHANGELOG.md).
 
-## v2.5.0+dex.1 (Current)
+## v2.5.0+dex.2 (Current)
 
 - SINAPSE: community summaries semanticos + local/global search (branch graphrag-spg
   mergeada na main por ordem do dono; GREEN 8/8, prova real 4965 nos, contraprova
   identica na main). code_review_graph/community_summaries.py + suite propria.
 
-## v2.5.0+dex.1
+## v2.5.0+dex.2
 
 - **`Effect.fn` functions are indexed**: TypeScript functions created with
   `Effect.fn` get their own node, with the calls in their body attributed to
