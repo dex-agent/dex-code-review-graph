@@ -17738,12 +17738,12 @@ class CodeParser:
     @staticmethod
     def _js_test_runner_export(pattern, local_name: bytes) -> Optional[str]:
         if pattern.type == "object_pattern":
-            for field in pattern.named_children:
-                exported = field
-                local = field
-                if field.type == "pair_pattern":
-                    exported = field.child_by_field_name("key")
-                    local = field.child_by_field_name("value")
+            for pattern_field in pattern.named_children:
+                exported = pattern_field
+                local = pattern_field
+                if pattern_field.type == "pair_pattern":
+                    exported = pattern_field.child_by_field_name("key")
+                    local = pattern_field.child_by_field_name("value")
                 if local is None or exported is None or local.text != local_name:
                     continue
                 name = exported.text.decode("utf-8", errors="replace")
@@ -17767,8 +17767,8 @@ class CodeParser:
             function_scope = scope.type in cls._JS_FUNCTION_SCOPES
             if function_scope or scope.type == "catch_clause":
                 fields = ("parameter", "parameters", "name") if function_scope else ("parameter",)
-                for field in fields:
-                    if cls._js_pattern_binds(scope.child_by_field_name(field), name):
+                for scope_field in fields:
+                    if cls._js_pattern_binds(scope.child_by_field_name(scope_field), name):
                         return scope
             if function_scope or scope.type in cls._JS_BLOCK_SCOPES:
                 binding = cls._js_scope_binding(
@@ -24662,14 +24662,14 @@ class CodeParser:
                 for fields in body.named_children:
                     if fields.type != "field_declaration_list":
                         continue
-                    for field in fields.named_children:
+                    for field_declaration in fields.named_children:
                         if (
-                            field.type == "field_declaration"
-                            and field.child_by_field_name("name") is None
+                            field_declaration.type == "field_declaration"
+                            and field_declaration.child_by_field_name("name") is None
                         ):
                             # The optional '*' and tag are siblings of the
                             # type; named fields are composition, not embedding.
-                            embedded_types.append(field.child_by_field_name("type"))
+                            embedded_types.append(field_declaration.child_by_field_name("type"))
             elif body is not None and body.type == "interface_type":
                 for element in body.named_children:
                     if element.type != "type_elem":
