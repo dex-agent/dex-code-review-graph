@@ -17885,8 +17885,8 @@ class CodeParser:
                 "generator_function_declaration", "generator_function",
                 "method_definition", "function_signature",
             ):
-                for field in ("parameters", "parameter"):
-                    if cls._js_pattern_binds(scope.child_by_field_name(field), wanted):
+                for param_field in ("parameters", "parameter"):
+                    if cls._js_pattern_binds(scope.child_by_field_name(param_field), wanted):
                         return True
             elif scope.type == "catch_clause":
                 for child in scope.named_children:
