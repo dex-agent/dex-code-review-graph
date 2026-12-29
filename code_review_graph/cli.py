@@ -3569,8 +3569,9 @@ def _dispatch() -> None:
             print(community_summary_text(store, community_id=args.id))
         elif args.command == "ask":
             from .community_summaries import ask_from_repo_root
+            ask_repo_root = Path(args.repo).expanduser() if args.repo else find_project_root()
             result = ask_from_repo_root(
-                root, args.question, mode=args.mode, limit=args.limit,
+                str(ask_repo_root), args.question, mode=args.mode, limit=args.limit,
             )
             print(json.dumps(result, ensure_ascii=False, indent=2))
         elif args.command == "wiki":
